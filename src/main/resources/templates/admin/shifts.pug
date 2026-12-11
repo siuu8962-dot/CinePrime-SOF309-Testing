@@ -1,0 +1,82 @@
+extends layout
+block admin
+  .page-heading
+    div
+      h1 Ca nhân viên tại quầy
+      p.muted Nhân viên tự mở / đóng ca ở màn bán vé. Tiền mặt dự kiến = tiền đầu ca + tiền mặt thu trong ca, đã trừ đơn hủy (cùng công thức với phiếu tổng kết ca của nhân viên). Ca đã đóng giữ số liệu lúc đóng.
+  .order-summary.shift-summary-strip(aria-label="Ca đang mở")
+    div
+      small Ca đang mở
+      strong= openShifts.total
+      span Hiện tại · theo phạm vi rạp
+    div
+      small Tiền mặt dự kiến trong két
+      strong= openShifts.totalAmount
+      span Tổng các ca đang mở
+    each s in openShifts.rows
+      div
+        small= s.label
+        strong.shift-detail= s.detail
+  form.ops-filters(method="get")
+    label Rạp
+      select(name="cinemaId")
+        option(value="") Tất cả rạp
+        each c in adminCinemas
+          option(value=c.id selected=cinemaId == c.id.toString())= c.name
+    label Ngày mở ca
+      input(type="date" name="date" value=day)
+    label Trạng thái
+      select(name="state")
+        option(value="") Tất cả
+        option(value="OPEN" selected=state == 'OPEN') Đang mở
+        option(value="CLOSED" selected=state == 'CLOSED') Đã đóng
+    button.button.secondary(type="submit") Lọc
+  .panel.table-wrap
+    table
+      thead
+        tr
+          th Ca / Nhân viên
+          th Rạp
+          th Mở · Đóng
+          th Đơn bán · hủy
+          th Tiền đầu ca
+          th Thu trong ca
+          th Dự kiến
+          th Đếm được
+          th Chênh lệch
+      tbody
+        each s in rows
+          tr
+            td
+              strong ##{s.id} · #{s.staff}
+              small= s.status
+            td= s.cinema
+            td
+              span= s.opened
+              small= s.closed
+            td
+              span #{s.orders} · #{s.cancelled}
+              small #{s.tickets} vé
+            td= s.opening
+            td
+              span= s.cashIn
+              if s.refunded
+                small Đã hoàn #{s.refunded}
+            td
+              span= s.expected
+              if !s.intact
+                small.form-error Số chốt khác giao dịch
+            td= s.counted
+            td.shift-diff
+              if s.diffLabel
+                span.shift-diff-label(class='tone-' + s.diffTone)= s.diffLabel
+                strong.shift-diff-amount(class='tone-' + s.diffTone)= s.difference
+              else
+                span.muted —
+              if s.note
+                p.shift-note
+                  span Ghi chú của nhân viên
+                  | #{s.note}
+    if rows.size() == 0
+      .empty Chưa có ca phù hợp.
+    +pagination()

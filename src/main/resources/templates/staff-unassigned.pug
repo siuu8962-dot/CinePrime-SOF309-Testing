@@ -1,0 +1,13 @@
+extends operations
+include mixins
+block head
+  link(rel="stylesheet" href="/css/staff.css?v=20261117p")
+  script(src="/js/staff-nav.js?v=20261113c")
+block headerNav
+  +staffTabs(staffTab)
+block content
+  main#main.staff-page
+    .page-head
+      div
+        h1 Chưa được phân công rạp
+        p.hint Tài khoản vẫn được giữ. Quản trị viên cần phân công rạp trước khi bạn soát vé hoặc bán vé; sau đó đăng nhập lại.

@@ -1,0 +1,76 @@
+/* Box-office (Staff counter) screen and its 80mm print views. Uses tokens from app.css (:root). */
+.counter .action-notice{padding:10px 14px;border-radius:0;background-color:var(--ok-bg);color:var(--ok-fg);font-size:13px}
+.counter .form-error{padding:10px 14px;border-radius:0;background-color:var(--bad-bg);color:var(--bad-fg);font-size:13px}
+.cash-row{display:flex;gap:8px;align-items:stretch}.cash-row input{flex:1;min-width:0}
+.shift-open{max-width:620px}.shift-open form{display:grid;gap:6px;margin:12px 0}
+.shift-bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:14px 20px;margin:0 0 18px;background-color:white;border:1px solid var(--line);border-radius:0}
+.shift-bar>div{display:flex;flex-direction:column;min-width:0}.shift-bar small{font-size:11px;color:var(--muted);letter-spacing:.02em}.shift-bar strong{font-size:16px;font-variant-numeric:tabular-nums}
+.close-shift{margin-left:auto;position:relative}.close-shift summary{list-style:none;cursor:pointer}.close-shift summary::-webkit-details-marker{display:none}
+.close-shift form{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(360px,calc(100vw - 32px));display:grid;gap:6px;padding:16px;background-color:white;border:1px solid var(--line);border-radius:0;box-shadow:0 12px 32px #11182722}
+.counter-grid{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr) minmax(280px,340px);gap:18px;align-items:start;margin-bottom:18px}
+.counter-grid>*{min-width:0}
+.counter .panel-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.counter .panel-heading h2{margin:0;white-space:nowrap}
+.counter-shows .panel-heading{flex-direction:column;align-items:stretch}.counter-day{display:flex;align-items:center;gap:8px}.counter-day label{white-space:nowrap}.counter-day input{flex:1;min-width:0}
+.counter-shows,.counter-seats{margin:0}
+.show-list{display:grid;gap:8px;max-height:640px;overflow:auto;padding-right:2px}
+.show-card{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;width:100%;padding:10px 12px;text-align:left;background-color:white;border:1px solid var(--line);border-radius:0;cursor:pointer;min-height:44px}
+.show-card:hover:not(:disabled){border-color:var(--blue)}.show-card[aria-pressed=true]{border-color:var(--blue);background-color:var(--info-bg);box-shadow:inset 3px 0 0 var(--blue)}
+.show-card:disabled{opacity:.55;cursor:not-allowed}
+.show-time{grid-row:span 2;font-size:18px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.show-info{display:flex;flex-direction:column;min-width:0}.show-info strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.show-info small{color:var(--muted)}
+.show-state{grid-column:2;font-size:11px;font-weight:600}.show-state.ok{color:var(--success)}.show-state.off{color:var(--faint)}
+.counter .screen{max-width:420px;margin:8px auto 20px;padding-top:8px;border-top:4px solid var(--line);border-radius:50% 50% 0 0/14px 14px 0 0;text-align:center;font-size:11px;font-weight:600;letter-spacing:.3em;color:var(--muted)}
+.counter .seat-map{width:100%;min-height:200px;overflow-x:auto;padding:0 4px 12px}
+.counter .seat-row{display:flex;align-items:center;justify-content:center;gap:5px;min-width:max-content;margin-bottom:7px}
+.counter .seat-row>span{width:18px;font-size:12px;font-weight:600;color:var(--muted)}
+.counter .seat{flex:none;width:36px;height:34px;padding:0;border:1px solid var(--line);border-bottom-width:3px;border-radius:0;background-color:var(--line-soft);color:var(--ink);font-size:11px;font-weight:500;cursor:pointer}
+.counter .seat:not(:disabled):hover{border-color:var(--ink)}
+.counter .seat.vip{background-color:var(--info-bg);border-color:var(--info-line)}.counter .seat.couple{background-color:var(--special-bg);border-color:var(--line)}
+.counter .seat.selected{background-color:var(--orange);border-color:var(--orange-hover);color:#fff}
+.counter .seat.mine{background-color:var(--btn-dark);border-color:var(--accent);color:#fff;cursor:default}
+.counter .seat.sold{background-color:var(--line);border-color:var(--line-strong);color:var(--ink-2);cursor:not-allowed}
+.counter .seat.held{background-color:var(--counter-bg);border-color:var(--counter-line);color:var(--accent-ink);cursor:not-allowed}
+.counter .seat.maintenance{background:repeating-linear-gradient(45deg,var(--line),var(--line) 3px,var(--line-soft) 3px,var(--line-soft) 6px);cursor:not-allowed}
+.counter .seat.seat-gap{visibility:hidden;pointer-events:none}
+.counter .seat.couple.pair-first{border-right:2px solid var(--special-bar);border-radius:0;margin-right:-5px}.counter .seat.couple.pair-last{border-radius:0}
+.counter .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin-top:6px}
+.counter .legend>span::before{content:'';display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:0;background-color:var(--line-soft);border:1px solid var(--line);vertical-align:-1px}
+.counter .legend>.selected::before{background-color:var(--orange);color:var(--accent-on)}.counter .legend>.mine::before{background-color:var(--btn-dark)}.counter .legend>.held::before{background-color:var(--counter-bg)}.counter .legend>.sold::before{background-color:var(--line)}
+.counter .legend>.maintenance::before{background:repeating-linear-gradient(45deg,var(--line),var(--line) 2px,var(--line-soft) 2px,var(--line-soft) 4px)}
+.counter-cart{position:sticky;top:76px}.counter-cart h3{margin:16px 0 8px;font-size:13px}
+.counter-cart .line,.counter-cart .total{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px}.counter-cart .line strong{text-align:right}
+.counter-cart .total{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px}.counter-cart .total strong{font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
+.counter-cart .button.full{width:100%;margin-top:10px}
+.hold-timer{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:0;background-color:var(--info-bg);color:var(--blue);font-size:13px}
+.hold-timer strong{font-size:22px;font-variant-numeric:tabular-nums}.hold-timer strong.urgent{color:var(--danger)}
+.product-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.product-row>span{display:flex;flex-direction:column;min-width:0}.product-row strong{font-size:13px}.product-row small{color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:4px}.stepper output{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.stepper .step{width:44px;height:44px;border:1px solid var(--line);border-radius:0;background-color:white;font-size:18px;cursor:pointer}
+.customer-search{display:grid;gap:6px}#customer-results{display:grid;gap:6px;margin-top:6px;font-size:12px}#customer-selected .text-button{margin-left:6px}
+#cash-received{width:100%;font-size:20px;font-weight:700;padding:10px 12px;font-variant-numeric:tabular-nums}
+.quick-cash{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.quick-cash button{min-height:44px;border:1px solid var(--line);border-radius:0;background-color:white;font-size:12px;font-weight:600;cursor:pointer}.quick-cash button:hover{border-color:var(--blue)}
+.change-line strong{font-size:18px;color:var(--success)}.change-line strong.short{color:var(--danger)}
+.done-title{padding:10px 12px;border-radius:0;background-color:var(--ok-bg);color:var(--ok-fg);font-weight:700}
+#done-checkin-result p{margin:6px 0;font-size:12px}#done-checkin-result .ok{color:var(--success)}#done-checkin-result .warn{color:var(--bad-fg)}
+.counter-order-table td small{display:block;color:var(--muted)}.counter-order-table td.actions{display:flex;flex-wrap:wrap;gap:6px}
+.counter-dialog{width:min(460px,calc(100vw - 32px));border:0;border-radius:0;padding:20px;box-shadow:0 20px 48px #11182740}
+.counter-dialog form{display:grid;gap:8px}.counter-dialog::backdrop{background-color:#11182766}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.shift-summary{max-width:520px}.shift-summary .mismatch strong{color:var(--danger)}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}.receipt-total{border-top:1px dashed var(--line-strong);margin-top:6px;padding-top:8px;font-size:15px}
+@media(max-width:1180px){.counter-grid{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}.counter-cart{grid-column:1/-1;position:static}}
+@media(max-width:760px){.counter-grid{grid-template-columns:1fr}.show-list{max-height:none}.shift-bar{padding:12px 16px}.close-shift{margin-left:0;width:100%}.close-shift summary{width:100%}.close-shift form{position:static;width:100%;margin-top:8px;box-shadow:none}.counter .seat{width:44px;height:44px}.counter-day{flex-wrap:wrap}.counter .panel-heading{flex-wrap:wrap}}
+/* Printable ticket receipts: one 80mm slip per ticket plus a bill. */
+body.ticket-print{margin:0;background-color:var(--info-bg);font:13px/1.45 'Segoe UI',Arial,sans-serif;color:var(--ink)}
+.print-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;background-color:white;border-bottom:1px solid var(--info-line)}
+.print-actions button{min-height:44px;padding:8px 16px;border:0;border-radius:0;background-color:var(--accent);color:white;font-weight:700;cursor:pointer}.print-actions span{font-size:12px;color:var(--ink-2)}
+.receipt{width:72mm;margin:12px auto;padding:4mm;background-color:white;box-sizing:border-box;text-align:center;break-after:page;page-break-after:always}
+.receipt header{display:flex;flex-direction:column;border-bottom:1px dashed var(--muted);padding-bottom:6px;margin-bottom:6px}.receipt header strong{font-size:16px;letter-spacing:.04em}
+.receipt h1{font-size:16px;margin:6px 0 2px;line-height:1.3}.receipt-meta{margin:2px 0;font-size:12px}
+.receipt-seat{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:8px 0}.receipt-seat strong{font-size:28px}
+.receipt-qr{display:block;width:44mm;height:44mm;margin:4px auto;image-rendering:pixelated}
+.receipt-code{font-family:Consolas,monospace;font-weight:700;margin:2px 0}.receipt-note{font-size:11px;color:var(--ink-2);margin-top:8px}
+.receipt-bill{text-align:left}.receipt-bill header{text-align:center}
+@media print{@page{size:80mm auto;margin:0}body.ticket-print{background-color:white}.print-actions{display:none}.receipt{margin:0 auto;box-shadow:none}
+  body.operations .ops-header,body.operations .page-heading .actions,body.operations .staff-nav,body.operations .staff-nav-toggle{display:none}body.operations:has(.staff-shell){height:auto;overflow:visible;display:block}.staff-shell{display:block}.staff-shell>.staff-main{overflow:visible}}

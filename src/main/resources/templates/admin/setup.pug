@@ -1,0 +1,214 @@
+extends layout
+block admin
+  #room-setup.workspace(data-room=setup.roomId data-cinema=setup.cinemaId data-show-total=shows.total data-step=step data-busy=setup.busy ? 'true' : 'false' data-room-name=setup.cinemaName + ' · ' + setup.roomName)
+    header.workspace-heading
+      div
+        strong= setup.cinemaName
+        h1= setup.roomName
+      span#setup-saved-counts Đã lưu: #{setup.activeSeats} ghế · #{setup.pairs} cặp
+    nav.workspace-tabs(aria-label="Các bước thiết lập phòng")
+      //- 16/11/2026: step 1 is the room's own info (already saved, so ✓); it reopens the Thêm/Sửa phòng pop-up.
+      button.step-done(type="button" data-dialog-form='/admin/manage/rooms/dialog?id=' + setup.roomId + '&from=setup&returnTo=%2Fadmin%2Fmanage%2Frooms%3FcinemaId%3D' + setup.cinemaId title="Sửa tên, định dạng, trạng thái phòng")
+        span.step-no ✓
+        | Thông tin
+      button(type="button" data-workspace-tab="seats" aria-pressed=step == 'seats')
+        span.step-no 2
+        | Sơ đồ ghế
+      button(type="button" data-workspace-tab="prices" aria-pressed=step == 'prices')
+        span.step-no 3
+        | Giá vé
+      button.monitor-tab(type="button" data-workspace-tab="inventory" aria-pressed=step == 'inventory' title="Theo dõi ghế trống / đang giữ / đã bán của từng suất chiếu trong phòng")
+        span.label-long Tình trạng bán vé
+        span.label-short Bán vé
+      button#tools-toggle(type="button" aria-expanded="true" aria-controls="workspace-tools") Chi tiết ▾
+      a.workspace-finish(href='/admin/showtimes/new?cinemaId=' + setup.cinemaId + '&roomId=' + setup.roomId) Thêm suất chiếu (tùy chọn) ↗
+    .workspace-body
+      //- 16/11/2026: one horizontal toolbar above the map (no left column, no +/− Hàng/Cột buttons; rows, columns and seats
+      //- are added with the "+" handles around the map, removed with Xóa ghế or the row/column menu).
+      aside#seat-palette.workspace-palette(aria-label="Công cụ sơ đồ" title="Chọn một loại rồi bấm hoặc kéo qua các ghế. Rê chuột vào một hàng để thấy nút + thêm ghế, thêm hàng, thêm cột.")
+        .palette-tools(role="toolbar" aria-label="Công cụ tô ghế")
+          button.palette-tool(type="button" data-tool="STANDARD" aria-pressed="true")
+            span.swatch.standard
+            | Thường
+          button.palette-tool(type="button" data-tool="VIP" aria-pressed="false")
+            span.swatch.vip
+            | VIP
+          button.palette-tool(type="button" data-tool="COUPLE" aria-pressed="false")
+            span.swatch.couple
+            | Ghế đôi
+          button.palette-tool(type="button" data-tool="MAINTENANCE" aria-pressed="false")
+            span.swatch.maintenance
+            | Bảo trì
+          button.palette-tool(type="button" data-tool="AISLE" aria-pressed="false" title="Bấm hoặc kéo qua ghế để xóa; ô trống thành lối đi. Phím Delete xóa ghế đang chọn.")
+            span.swatch.aisle
+            | Xóa ghế
+          button.palette-tool(type="button" data-tool="INSPECT" aria-pressed="false")
+            span.swatch.inspect
+            | Xem / đổi tên
+        .palette-group
+          .palette-pair
+            button#layout-undo(type="button" aria-label="Hoàn tác (Ctrl + Z)" title="Hoàn tác (Ctrl + Z)" disabled) ↶
+            button#layout-redo(type="button" aria-label="Làm lại (Ctrl + Y)" title="Làm lại (Ctrl + Y)" disabled) ↷
+        .palette-group
+          button#template-open(type="button") Mẫu phòng
+          button.seat3d-open(type="button" data-seat3d="layout") Xem 3D
+      section.workspace-canvas(aria-label="Vùng quan sát sơ đồ")
+        p#layout-lock.workspace-lock(hidden=!setup.busy role="status")
+          span#layout-lock-text Phòng đang có suất chiếu chưa kết thúc nên chưa sửa được sơ đồ. Bạn vẫn xem được sơ đồ và 3D.
+          button#blocker-open(type="button") Xem suất gây khóa
+        .canvas-toolbar
+          button#zoom-fit(type="button") Vừa khung
+          button#zoom-out(type="button" aria-label="Thu nhỏ sơ đồ") −
+          output#zoom-level 100%
+          button#zoom-in(type="button" aria-label="Phóng to sơ đồ") +
+          button#zoom-reset(type="button") 100%
+          .inventory-bar
+            label.sr-only(for="inventory-show") Suất trong phòng
+            select#inventory-show
+              option(value="") — Chọn suất —
+              if selectedInventoryShow
+                option(value=selectedInventoryShow.id selected)= selectedInventoryShow.title
+              each show in shows.rows
+                if !selectedInventoryShow || selectedInventoryShow.id != show.id
+                  option(value=show.id)= show.title
+            button#show-prev(type="button" aria-label="Trang suất trước" disabled=!shows.hasPrevious) ‹
+            span#show-page Trang #{shows.page + 1} · #{shows.total} suất
+            button#show-next(type="button" aria-label="Trang suất sau" disabled=!shows.hasMore) ›
+            button#inventory-refresh(type="button") Làm mới
+            button.seat3d-open(type="button" data-seat3d="inventory") Xem 3D
+          span.canvas-hint Kéo nền để di chuyển
+        p#layout-counts.workspace-counts(role="status") Đang đọc sơ đồ…
+        #seat-stage(tabindex="0" aria-label="Sơ đồ có thể thu phóng. Dùng nút zoom hoặc kéo nền để di chuyển.")
+          #seat-surface
+            .screen MÀN HÌNH
+            #setup-seat-map.seat-map(aria-label="Sơ đồ phòng")
+            #inventory-map.seat-map(hidden aria-label="Trạng thái ghế theo suất")
+          #canvas-empty
+            p#canvas-empty-text Phòng chưa có ghế.
+            button#canvas-template.button(type="button") Chọn mẫu phòng
+            a#canvas-add-show.button(hidden href='/admin/showtimes/new?cinemaId=' + setup.cinemaId + '&roomId=' + setup.roomId) Thêm suất chiếu ↗
+        //- 16/11/2026: one price grid, edited in place (seat type × Thứ 2–6 / Thứ 7, CN). No list, filters or paging.
+        #price-board.price-board(hidden aria-label="Bảng giá vé")
+          .price-board-head
+            p.price-scope
+              | Giá áp dụng cho cả 
+              strong= setup.cinemaName
+              |  (mọi phòng của rạp), tính theo giờ bắt đầu suất chiếu.
+            button#price-copy.button.secondary(type="button") Chép giá Thứ 2–6 sang Thứ 7, CN
+          #price-board-grid
+            p.muted Đang đọc giá…
+        .workspace-legends
+          span.standard Ghế thường
+          span.vip VIP
+          span.couple Ghế đôi
+          span.maintenance Bảo trì
+          span.aisle Ô trống / lối đi
+          span#inventory-legend(hidden) Trạng thái: Trống · Đang giữ · Đã bán · Bảo trì
+      aside#workspace-tools.workspace-tools(aria-label="Tổng quan và chi tiết")
+        section.workspace-pane(data-pane="seats" hidden=step != 'seats')
+          #layout-overview
+            h2 Tổng quan
+            dl#layout-summary.layout-summary
+            h3 Kiểm tra
+            ul#layout-checks.layout-checks
+              li.muted Đang kiểm tra…
+          #seat-editor(hidden)
+            h3#seat-editor-title Ghế đang chọn
+            p#seat-editor-pair.muted
+            form#seat-editor-form
+              .workspace-fields
+                label Tên ghế
+                  input#seat-label(required maxlength="30")
+                label#seat-second-field(hidden) Tên ghế thứ hai
+                  input#seat-label-second(maxlength="30")
+              p#seat-editor-meta.muted
+              label.check
+                input#seat-active(type="checkbox" checked)
+                span Đang hoạt động (bỏ chọn = bảo trì)
+              p#seat-editor-error.form-error(hidden role="alert")
+              p#seat-delete-reason.muted
+              button#seat-apply.button(type="submit") Áp dụng vào bản xem trước
+              button#seat-editor-delete.button.danger-soft(type="button") Bỏ ghế / cặp này
+        section.workspace-pane(data-pane="prices" hidden=step != 'prices')
+          h2 Cách nhập giá
+          ul.price-help
+            li Bấm vào số tiền để sửa, nhấn Enter để lưu, Esc để bỏ.
+            li Ô chưa có giá: bấm “+ Nhập giá”.
+            li Muốn suất trước/sau một giờ có giá khác: bấm “+ Chia khung giờ” rồi nhập giờ chia. Sửa mốc giờ ngay trên dòng; bấm × để gộp lại.
+            li Ghế đôi: giá tính cho mỗi ghế, cả cặp bằng hai lần.
+          p#price-status.muted(role="status")
+        section.workspace-pane(data-pane="inventory" hidden=step != 'inventory')
+          h2 Tình trạng bán vé
+          p.muted Màn theo dõi, không thay đổi sơ đồ hay giá. Chọn một suất chiếu để xem ghế nào còn trống, đang được giữ hoặc đã bán.
+          p#inventory-status.muted(role="status") Tự cập nhật mỗi 30 giây khi đang mở màn này.
+          p#inventory-hint.muted Bấm vào ghế đang giữ hoặc đã bán để xem đơn liên quan; đơn chưa thanh toán có thể hủy để nhả ghế.
+          #inventory-order(hidden)
+            p#inventory-order-label
+            a#inventory-order-link(href="#") Xem đơn liên quan →
+            form#inventory-cancel(method="post")
+              +csrf()
+              input(type="hidden" name="viewRoomId" value=setup.roomId)
+              input#inventory-cancel-show(type="hidden" name="viewShowtimeId")
+              button#inventory-cancel-button.button.danger-soft(type="submit" data-confirm="Hủy toàn bộ đơn chưa thanh toán? Tất cả ghế và lượt voucher được giải phóng.") Hủy toàn bộ đơn và giải phóng ghế
+    footer.workspace-footer
+      p#layout-message(role="status") Các phần được lưu độc lập. Tạo suất là tùy chọn.
+      form#layout-save(method="post")
+        +csrf()
+        button#layout-save-button.button(type="submit" disabled=setup.busy data-confirm="Lưu bản xem trước sơ đồ? Ghế bị bỏ chỉ được xóa khi chưa có lịch sử; hệ thống kiểm tra lại trước khi lưu.") Lưu sơ đồ
+      a.button.secondary.workspace-finish(href='/admin/manage/rooms?cinemaId=' + setup.cinemaId) Hoàn tất
+      button#step-next.button(type="button" disabled=step != 'seats' hidden=step == 'inventory') Kế tiếp →
+    dialog#template-dialog.cine-dialog(aria-labelledby="template-title")
+      h2#template-title Chọn mẫu phòng
+      p.muted Mẫu chỉ tạo bản xem trước. Bạn vẫn tô lại từng ghế trước khi lưu.
+      //- Default (chốt 16/11/2026): 4 ghế · lối đi giữa · 4 ghế, hai hàng cuối toàn ghế đôi. 4 ghế/bên chỉ là mẫu, không phải giới hạn.
+      .template-presets(role="radiogroup" aria-label="Cỡ phòng")
+        button.template-preset(type="button" data-rows="6" data-side="3" aria-pressed="false")
+          strong Nhỏ
+          span 6 hàng · 3 | 3
+        button.template-preset(type="button" data-rows="8" data-side="4" aria-pressed="true")
+          strong Chuẩn
+          span 8 hàng · 4 | 4
+        button.template-preset(type="button" data-rows="12" data-side="4" aria-pressed="false")
+          strong Lớn
+          span 12 hàng · 4 | 4
+      .workspace-fields
+        label Số hàng (2–20)
+          input#template-rows(type="number" min="2" max="20" value="8")
+        label Ghế mỗi bên lối đi (1–14)
+          input#template-side(type="number" min="1" max="14" value="4")
+        label Số hàng ghế đôi ở cuối (0–2)
+          input#template-couple-rows(type="number" min="0" max="2" value="2")
+      label.check
+        input#template-aisle(type="checkbox" checked)
+        span Chừa một lối đi ở giữa
+      label.check
+        input#template-vip(type="checkbox")
+        span Các hàng giữa là ghế VIP
+      p#template-preview.muted
+      p#template-error.form-error(hidden role="alert")
+      .actions
+        button#template-apply.button(type="button") Tạo bản xem trước
+        button#template-cancel.button.secondary(type="button") Đóng
+    //- Row / column menu, opened from a row letter or a column number on the map (fixed position, outside the zoomed surface).
+    #grid-menu.grid-menu(role="menu" hidden)
+      p#grid-menu-title.grid-menu-title
+      #grid-menu-items
+    dialog#blocker-dialog.cine-dialog(aria-labelledby="blocker-title")
+      h2#blocker-title Suất gây khóa sơ đồ
+      p.muted Sơ đồ mở lại khi các suất này đã kết thúc. Bấm một suất để mở trang sửa suất.
+      #workspace-blockers
+        p.muted Đang kiểm tra…
+      nav.workspace-pager
+        span#blocker-page
+        button#blocker-prev(type="button" disabled) Trước
+        button#blocker-next(type="button" disabled) Sau
+      .actions
+        button#blocker-close.button.secondary(type="button") Đóng
+    dialog#finish-dialog.cine-dialog(aria-labelledby="finish-title")
+      h2#finish-title Còn thay đổi chưa lưu
+      p#finish-body Những phần đã lưu được giữ. Bản xem trước sơ đồ hoặc nội dung giá đang nhập chưa được lưu.
+      .actions
+        button#finish-stay.button(type="button") Quay lại để lưu
+        button#finish-discard.button.secondary(type="button") Bỏ thay đổi chưa lưu và kết thúc
+    noscript
+      p.notice Bật JavaScript để cấu hình sơ đồ và nhập giá tại chỗ. Các dữ liệu đã lưu vẫn được giữ.

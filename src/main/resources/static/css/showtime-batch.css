@@ -1,0 +1,403 @@
+/* Lịch chiếu — "Xếp lịch chiếu" (UI-Template.md §3.4 "Thẻ màu nhạt", Lịch chiếu chốt 14/11/2026). Desktop only, ≥1366×768.
+   Colours come from the tokens in admin-sheet.css. Status: Mở bán = info, Nháp = off, Mới chưa lưu = dashed accent, lỗi = bad.
+   The fill of a show is its film colour (--film-0…7 in cineprime-theme.css); its state is read from the border. */
+.sched{--hour:40px;--tone:var(--film-0);display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--ink)}
+.sched *{box-sizing:border-box}
+.sched [hidden]{display:none!important}
+.sched h2{font-size:14px;font-weight:600;margin:0}
+.sched p{margin:0}
+.sched .muted{font-size:12px;color:var(--muted)}
+.sched label{display:flex;flex-direction:column;gap:4px;margin:0;min-width:0;font-size:12px;font-weight:500;color:var(--muted)}
+.sched input,.sched select{width:100%;min-height:38px;margin:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);font:inherit;font-size:14px;font-weight:400;color:var(--ink)}
+.sched .button{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:0;font-size:13px;white-space:nowrap;cursor:pointer}
+.sched .button.secondary{background-color:var(--card);border:1px solid var(--line-strong);color:var(--ink)}
+.sched .button.secondary:hover:not(:disabled){background-color:var(--canvas)}
+.sched .button.secondary.active{background-color:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.sched button:disabled{opacity:.5;cursor:default}
+.sched :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sched kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card-head);font:600 11px var(--mono);color:var(--ink-2);text-align:center}
+/* Compact page (chốt 14/11/2026): no heading or tab strip — the screen is a sidebar sub-item — so the planner fits one window. */
+body.admin-compact:has(.sched) .ops-main{padding-top:16px;padding-bottom:0}
+.sched-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.sched .button kbd{margin-left:6px}
+.sched .sched-hm{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+/* admin-sheet.css loads last with the same specificity, so the bar's tighter buttons need one more class to apply. */
+.admin-compact .sched-bar .button{padding:0 10px}
+.admin-compact .sched-bar .button.sched-icon{width:38px;padding:0;font-size:16px}
+/* With the panel open the pending list and the save bar step aside, so the calendar and the panel share the whole window. */
+.sched.has-panel .sched-pending{display:none}
+
+/* Context bar: cinema · week · view · tools — one white card */
+.sched-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;background-color:var(--card);border:1px solid var(--line);border-radius:0}
+.sched-bar label{flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+.sched-field select{width:auto;min-width:140px;max-width:200px}
+.sched-sep{align-self:stretch;width:1px;background-color:var(--line)}
+.sched-week{display:flex;gap:6px;align-items:center}
+.sched-date{position:relative;min-width:160px;min-height:38px;justify-content:center;align-items:center;padding:0 12px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);font-size:14px!important;font-weight:600!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+.sched-date input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sched-date:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.sched-tools{display:flex;gap:6px;margin-left:auto;align-items:center}
+.sched-menu{position:relative}
+.sched-menu>summary{list-style:none}
+.sched-menu>summary::-webkit-details-marker{display:none}
+.sched-menu-items{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:2px;min-width:190px;padding:6px;background-color:var(--card);border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow)}
+.sched-menu-items .button{justify-content:flex-start;border-color:transparent!important}
+
+/* Day tabs (Theo giờ) */
+.sched-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sched-day{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.sched-day small{font-size:11px;color:var(--muted)}
+.sched-day.past{background-color:var(--canvas);color:var(--muted)}
+.sched-day.today strong:after{content:' · hôm nay';font-weight:400}
+.sched-day.bad small{color:var(--bad-fg);font-weight:600}
+.sched-day.active{background-color:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+
+/* Body: [films] · calendar · [Thêm suất panel] */
+.sched-body{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;align-items:start}
+.sched.is-week .sched-body{grid-template-columns:184px minmax(0,1fr)}
+.sched.has-panel .sched-body{grid-template-columns:210px minmax(0,1fr) 384px}
+.sched.is-week.has-panel .sched-body{grid-template-columns:minmax(0,1fr) 384px}
+.sched-side{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:auto}
+.sched-card{display:flex;flex-direction:column;gap:8px;padding:12px;background-color:var(--card);border:1px solid var(--line);border-radius:0}
+.sched-card:first-child{flex:1 1 auto;min-height:168px;overflow:hidden}
+.sched-movies{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:60px;overflow:auto;padding:2px}
+.sched-movie{display:flex;flex-direction:column;gap:1px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:0;background-color:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.sched-movie small{font-size:11px;font-weight:400;color:var(--muted)}
+.sched-main{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 16px;background-color:var(--card);border:1px solid var(--line);border-radius:0}
+.sched-rooms{display:none}
+.sched.is-week .sched-rooms{display:flex;gap:6px;flex-wrap:wrap}
+.sched .sched-room{flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:4px 14px;text-align:left}
+.sched-room strong{font-size:13px;font-weight:600}
+.sched-room small{font-size:11px;font-weight:400;color:var(--muted)}
+.sched-room.active small{color:var(--brand)}
+.sched-room.bad small{color:var(--bad-fg);font-weight:600}
+.sched-quick{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.sched-hours{display:flex;gap:8px;align-items:center}
+.sched-hours label{flex-direction:row;align-items:center;gap:6px;white-space:nowrap}
+.sched-hours select{width:auto;min-width:96px}
+.sched-hint{display:flex;align-items:center;gap:14px;min-height:20px;font-size:12px;color:var(--muted)}
+.sched-hint>.sched-hint-text{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sched-legend{flex:none;display:flex;gap:12px;color:var(--ink-2)}
+.sched-legend span:before{content:'';display:inline-block;width:14px;height:10px;margin-right:6px;border-radius:0;vertical-align:-1px;box-sizing:border-box;background-color:var(--info-bg);border:1px solid var(--info-line)}
+.sched-legend .draft:before{background-color:var(--off-bg);border-color:var(--off-line)}
+.sched-legend .fresh:before{background-color:var(--card);border:1px dashed var(--accent-ink);border-left:3px solid var(--accent)}
+.sched-legend .ghost:before{background-color:var(--card);border:1px dashed var(--faint)}
+.sched-legend .error:before{background-color:var(--bad-bg);border-color:var(--bad-fg)}
+.sched-legend .over:before{background-color:var(--canvas);border-color:var(--line-strong)}
+.sched-hint-text.gone{color:var(--ink-2);font-weight:600}
+.sched.is-week :is(.sched-quick,.sched-hint-text,.sched-board,.sched-days){display:none}
+.sched.is-day .sched-weekwrap,.sched .sched-strip{display:none}
+.sched.is-week.has-panel .sched-side{display:none}
+.sched-strip{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0;overflow-x:auto;padding:2px}
+.strip-label{flex:none;font-weight:600;color:var(--ink-2)}
+.strip-movie{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:26px;white-space:nowrap;padding:0 10px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.strip-movie:before{content:'';flex:none;width:3px;height:14px;border-radius:0;background-color:var(--tone)}
+.strip-movie.active{background-color:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+
+/* Week table: one room × 7 days */
+.sched-weekwrap{overflow:auto;border:1px solid var(--line);border-radius:0;overscroll-behavior:contain}
+.sched-weektable{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px}
+.sched-weektable th,.sched-weektable td{height:1px;padding:0;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line);vertical-align:top;font-weight:400}
+.sched-weektable tr>:last-child{border-right:0}
+.sched-weektable tbody tr:last-child>*{border-bottom:0}
+.sched-weektable thead th{position:sticky;top:0;z-index:4;background-color:var(--card-head)}
+.sched-weektable tbody th{position:sticky;left:0;z-index:3;width:108px;padding:8px 10px;background-color:var(--card-head);font-weight:600;text-align:left}
+.sched-weektable td.sched-empty{height:auto;border:0}
+.week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;min-height:48px;padding:5px 4px;border:0;background-color:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.week-day strong{font-weight:600}
+.week-day small{font-size:11px;color:var(--muted)}
+.week-day:hover:not(:disabled){background-color:var(--brand-soft)}
+.sched-weektable th.past .week-day{color:var(--muted)}
+.sched-weektable th.today .week-day{background-color:var(--brand-soft);color:var(--brand);box-shadow:inset 0 -3px var(--brand)}
+.sched-weektable th.bad small{color:var(--bad-fg);font-weight:600}
+.sched-weektable td.past{background-color:var(--canvas)}
+.week-cell{display:flex;flex-direction:column;gap:4px;height:100%;min-height:140px;padding:6px}
+.week-none{margin:auto;color:var(--faint)}
+.week-chip{display:flex;min-width:0;border:1px solid var(--info-line);border-left:3px solid var(--tone);border-radius:0;background-color:var(--info-bg);color:var(--info-fg)}
+.week-chip.dim{opacity:.3}
+.week-chip.ghost .chip-body{cursor:default}
+.week-chip[draggable=true]{cursor:grab}
+.week-chip.dragging{opacity:.4}
+.chip-body{flex:1 1 auto;min-width:0;min-height:30px;padding:3px 6px;border:0;background-color:transparent;color:inherit;font:inherit;font-size:11px;line-height:1.35;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-body b{display:block;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip-body span{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.chip-body small{display:block;white-space:normal;font-size:11px}
+.chip-remove{flex:none;width:22px;padding:0;border:0;border-radius:0;background-color:transparent;color:inherit;font-size:15px;line-height:1;cursor:pointer}
+.chip-remove:hover:not(:disabled){background-color:var(--bad-bg);color:var(--bad-fg)}
+.chip-lock{display:inline-block;margin-top:2px;padding:0 5px;border:1px solid var(--off-line);border-radius:0;background-color:var(--off-bg);color:var(--off-fg);font-size:10px;font-style:normal;font-weight:600}
+.week-add{flex:none;min-height:30px;margin-top:auto;padding:2px 4px;border:1px dashed var(--line-strong);border-radius:0;background-color:transparent;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.week-add:hover:not(:disabled){background-color:var(--brand-soft);border-color:var(--brand);border-style:solid}
+.sched.is-carrying .sched-weektable td:not(.past) .week-cell{outline:1px dashed var(--line-strong);outline-offset:-3px}
+.sched-weektable td.drop-on .week-cell{background-color:var(--ok-bg);outline:2px dashed var(--ok-bar)!important;outline-offset:-3px}
+.sched .sched-room.drop-on{background-color:var(--ok-bg);border-color:var(--ok-bar);color:var(--ok-fg)}
+
+/* Hour board (Theo giờ): rooms as columns */
+.sched-board{height:clamp(340px,calc(100dvh - 380px),980px);overflow:auto;position:relative;border:1px solid var(--line);border-radius:0;overscroll-behavior:contain}
+.sched-grid{display:grid;position:relative;min-width:100%}
+.sched-head{position:sticky;top:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px;background-color:var(--card-head);border:0;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.sched-head small{font-size:11px;font-weight:400;color:var(--muted)}
+.sched-head.target{box-shadow:inset 0 -3px var(--brand)}
+.sched-head.axis{left:0;z-index:8;cursor:default}
+.sched .sched-head:disabled{opacity:1}
+.sched-axis{position:sticky;left:0;z-index:5;background-color:var(--card);border-right:1px solid var(--line)}
+.sched-axis span{position:absolute;left:0;right:0;padding-top:2px;text-align:center;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sched-col{position:relative;border-right:1px solid var(--line-soft);cursor:copy}
+.sched-hourline{position:absolute;left:0;right:0;height:1px;background-color:var(--line-soft);pointer-events:none}
+.sched-col.inactive{background-color:var(--canvas);cursor:not-allowed}
+.sched-board.past-day .sched-col{cursor:default}
+/* A show that has finished: grey, whatever its sale state was */
+.sched.is-locked .sched-col{cursor:default}
+.sched-past{position:absolute;left:0;right:0;top:0;z-index:1;background-color:var(--canvas);opacity:.7;border-bottom:2px solid var(--accent);pointer-events:none}
+.sched-event{position:absolute;z-index:3;left:3px;right:3px;min-height:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--info-line);border-left:3px solid var(--tone);border-radius:0;background-color:var(--info-bg);color:var(--info-fg);font-size:11px;user-select:none}
+.sched-event.dragging{opacity:.4}
+.event-body{flex:1;min-height:0;display:block;width:100%;padding:3px 6px 2px;border:0;background-color:transparent;color:inherit;font:inherit;line-height:1.3;text-align:left;cursor:pointer;overflow:hidden}
+.sched-event.fresh .event-body{padding-right:24px;cursor:grab}
+.sched-event.movable .event-body{cursor:grab}
+.event-body strong,.event-body small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sched-event.error .event-body small{white-space:normal}
+.event-remove{position:absolute;top:1px;right:1px;width:21px;height:21px;padding:0;border:0;border-radius:0;background-color:var(--card);color:inherit;font-size:15px;line-height:1;cursor:pointer}
+.event-remove:hover:not(:disabled){background-color:var(--bad-bg);color:var(--bad-fg)}
+.event-clean{flex:none;background-color:var(--line-soft)}
+.sched-ghost{position:absolute;z-index:7;left:3px;right:3px;padding:3px 6px;overflow:hidden;border:2px dashed var(--ok-bar);border-radius:0;background-color:var(--ok-bg);color:var(--ok-fg);font-size:11px;line-height:1.3;pointer-events:none}
+.sched-ghost.invalid{border-color:var(--bad-bar);background-color:var(--bad-bg);color:var(--bad-fg)}
+.sched-ghost strong,.sched-ghost small{display:block}
+.sched-empty{padding:20px;color:var(--muted);font-size:13px}
+
+/* Ngăn "Thêm suất" — beside the calendar, never over it, so the planned shows stay in view */
+/* While the panel is open the page footer steps aside: the panel has its own "Thêm N suất vào lịch", and saving happens after it closes. */
+.sched.has-panel .sched-footer{display:none}
+.sched-panel{position:sticky;top:12px;display:flex;max-height:calc(100dvh - 24px);min-height:420px;background-color:var(--card);border:1px solid var(--line);border-radius:0;overflow:hidden}
+.sched-panel-form{display:flex;flex-direction:column;width:100%;min-height:0}
+.sched-panel-head{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line-soft)}
+.sched-panel-head h2{flex:1;font-size:16px}
+.sched-x{width:32px;height:32px;padding:0;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.sched-x:hover{background-color:var(--canvas)}
+.sched-panel-body{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 16px 14px}
+.sched-panel-body fieldset{min-width:0;margin:12px 0 0;padding:0;border:0}
+.sched-panel-body legend{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;padding:0;font-size:12px;font-weight:600;color:var(--ink-2)}
+.sched-panel-body legend>span:first-child{flex:1}
+.sched-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sched .sched-chip{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink-2);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.sched .sched-chip input{width:14px;height:14px;min-height:0;padding:0;accent-color:var(--brand)}
+.sched .sched-chip.on,.sched .sched-chip:has(input:checked){background-color:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+.sched .sched-chip:has(input:disabled){background-color:var(--canvas);color:var(--faint);cursor:default}
+.sched .sched-chip.warn:not(:has(input:checked)){border-style:dashed;color:var(--warn-fg)}
+.sched .sched-chip.warn:has(input:checked){background-color:var(--warn-bg);border-color:var(--warn-bar);color:var(--warn-fg)}
+.sched-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:0;overflow:hidden}
+.sched-seg.wide{display:flex}
+.sched .sched-seg label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:0;min-height:30px;padding:0 10px;border-left:1px solid var(--line-strong);background-color:var(--card);color:var(--ink-2);font-size:12px;font-weight:600;cursor:pointer}
+.sched .sched-seg.wide label{min-height:34px;font-size:13px}
+.sched .sched-seg label:first-child{border-left:0}
+.sched .sched-seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+.sched .sched-seg label:has(input:checked){background-color:var(--brand-soft);color:var(--brand)}
+.sched .sched-seg label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:-2px}
+.sched-films{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.sched-film{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:0}
+.sched-film>div{flex:1;min-width:0}
+.sched-film strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sched-film small{display:block;font-size:11px;color:var(--muted)}
+.sched-film-no{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:0;background-color:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700}
+.sched-step{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:0;overflow:hidden}
+.sched-step b{min-width:26px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.sched-step-btn{width:26px;height:28px;border:0;background-color:var(--card-head);color:var(--ink-2);font:600 14px inherit;cursor:pointer}
+.sched-mini{width:28px;height:28px;padding:0;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink-2);font-size:14px;cursor:pointer}
+.sched-mini:hover{background-color:var(--canvas)}
+.sched-addfilm{display:flex;gap:8px;align-items:center;margin-top:6px}
+.sched-addfilm select{flex:1;min-height:34px}
+.sched-link{padding:0;border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sched-link:hover{text-decoration:underline}
+.sched-quickdays{display:flex;gap:6px;align-items:center;margin-top:6px!important;font-size:12px;color:var(--muted)}
+.sched-quickdays .sched-link{font-size:12px}
+.sched-times{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.sched-times label{flex:1}
+.sched-count{min-height:38px;display:flex;align-items:center;font-size:13px;color:var(--brand);white-space:nowrap}
+.sched-defaults{margin-top:12px}
+.sched-defaults>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink-2)}
+.sched-defaults .sched-editor-fields{margin-top:8px}
+.series-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.series-day{border:1px solid var(--line);border-radius:0;overflow:hidden}
+.series-day>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 10px;background-color:var(--card-head);font-size:13px}
+.series-day>header small{font-size:12px;color:var(--muted)}
+.series-strip{position:relative;height:24px;margin:8px 10px 2px;background-color:var(--canvas);border-radius:0;overflow:hidden;touch-action:none}
+.series-block{position:absolute;top:0;height:24px;display:grid;place-items:center;border-radius:0;font-size:11px;font-weight:700;overflow:hidden}
+.series-block.saved{background-color:var(--line-strong)}
+.series-block.fresh{background-color:var(--card);border:1px dashed var(--accent-ink)}
+.series-block.plan{background-color:var(--card);border:1.5px dashed var(--tone);color:var(--ink);cursor:grab;z-index:1}
+.series-block.plan.pin{background-color:var(--brand-soft);border-style:solid}
+.series-block.plan.bad{background-color:var(--bad-bg);border-color:var(--bad-fg);color:var(--bad-fg)}
+.series-day ol{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:8px 10px;list-style:none}
+.series-slot{display:grid;grid-template-columns:16px 62px;grid-auto-flow:row;align-items:center;column-gap:6px;padding:4px 6px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:0;font-size:12px}
+.series-slot input[type=checkbox]{width:14px;height:14px;min-height:0;padding:0;accent-color:var(--brand)}
+.series-slot input.sched-hm{min-height:28px;padding:0 6px;font-size:13px;font-weight:600;text-align:center}
+.series-slot.typed input.sched-hm{border-color:var(--brand);background-color:var(--brand-soft);color:var(--brand)}
+.series-slot.off{opacity:.55}
+.series-slot.off input.sched-hm{text-decoration:line-through}
+.series-slot.bad{border-color:var(--bad-line);background-color:var(--bad-bg)}
+.series-slot.bad input.sched-hm{border-color:var(--bad-fg)}
+.series-end,.series-why,.series-note,.series-pin{grid-column:1 / -1}
+.series-end{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.series-why{max-width:150px;font-size:11px;color:var(--bad-fg)}
+.series-note{font-size:11px;color:var(--warn-fg)}
+.series-pin{justify-self:start;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.series-more{display:block;width:calc(100% - 20px);min-height:30px;margin:0 10px 10px;border:1px dashed var(--line-strong);border-radius:0;background-color:transparent;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.series-more:hover{background-color:var(--brand-soft);border-style:solid}
+.sched-panel-foot{flex:none;padding:12px 16px 14px;border-top:1px solid var(--line);background-color:var(--card-head)}
+.sched-panel-foot p{font-size:12px;color:var(--ink-2)}
+.sched-panel-foot .actions{display:flex;gap:8px;margin-top:10px}
+.sched-panel-foot .actions .button:first-child{flex:1}
+
+/* Pending list, footer, notices */
+.sched-pending{border:1px solid var(--line);border-radius:0;background-color:var(--card)}
+/* The list of unsaved shows pops up above the save bar, by its button; it covers the calendar instead of pushing it */
+.sched-pending{position:absolute;right:16px;bottom:calc(100% + 6px);z-index:12;width:min(560px,calc(100% - 32px));box-shadow:0 10px 30px rgba(15,23,42,.18)}
+.sched-pending:not([open]),.sched-pending>summary{display:none}
+.sched-pending-content{padding:0 16px 12px;max-height:min(440px,60vh);overflow:auto}
+.sched-pending-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;padding:8px 0;background-color:var(--card);border-bottom:1px solid var(--line-soft);font-size:13px}
+.sched-pending-head .muted{font-size:12px}
+.sched-pending-head .sched-error-filter{margin-left:auto;font-size:12px}
+#batch-list.active{background-color:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.sched-error-filter{flex-direction:row!important;align-items:center;min-height:38px}
+.sched-error-filter input{width:16px;height:16px;min-height:0}
+.sched-row{font-size:12px;padding:10px 0;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere}
+.sched-row strong,.sched-row small{display:block}
+.sched-row small{color:var(--muted);margin:3px 0}
+.sched-row.has-error{border-left:3px solid var(--bad-bar);padding-left:9px}
+.sched-row ul{color:var(--bad-fg);padding-left:18px;margin:6px 0}
+.sched-row ul.warnings{color:var(--warn-fg)}
+.sched-row .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sched-pager{display:flex;gap:9px;justify-content:flex-end;align-items:center;font-size:12px;margin-top:10px}
+.sched-footer{position:sticky;bottom:0;z-index:9;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:10px 16px;background-color:var(--card);border:1px solid var(--line);border-radius:0}
+.sched-status{flex:1 1 320px;display:flex;flex-direction:column;gap:6px;min-width:0}
+/* One line, so the save bar stays one row high; a click shows the whole text. */
+.sched-message{padding:7px 12px;border-radius:0;background-color:var(--info-bg);color:var(--info-fg);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.sched-message.full{white-space:normal;overflow-wrap:anywhere}
+.sched-message.error,.sched-errors{background-color:var(--bad-bg);color:var(--bad-fg)}
+.sched-message.success{background-color:var(--ok-bg);color:var(--ok-fg)}
+.sched-message a{display:inline-block;margin:2px 8px;font-weight:600}
+.sched-notice{position:relative;padding:7px 34px 7px 12px;border-radius:0;background-color:var(--warn-bg);color:var(--warn-fg);font-size:12px;overflow-wrap:anywhere}
+.sched-notice details{margin-top:3px}
+.sched-notice summary{cursor:pointer;font-weight:600}
+.sched-notice ul{margin:4px 0 0;padding-left:18px;max-height:112px;overflow:auto}
+.sched-notice-close{position:absolute;top:3px;right:4px;width:26px;height:26px;padding:0;border:0;border-radius:0;background-color:transparent;color:inherit;font-size:16px;cursor:pointer}
+.sched .sched-undo{min-height:26px;margin-left:8px;padding:0 10px}
+.sched-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.sched-actions>strong{font-size:13px}
+
+/* Dialogs (sửa suất đang xếp, chép ngày, xác nhận lưu) */
+.sched dialog{width:min(620px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:0;color:var(--ink);box-shadow:var(--shadow)}
+.sched dialog::backdrop{background:rgba(20,23,28,.4)}
+.sched dialog h2{font-size:18px;font-weight:700;margin:0 0 10px}
+.sched dialog p{margin:10px 0;font-size:13px}
+.sched dialog .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sched dialog .actions .button:last-child{margin-left:auto}
+.sched-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sched-editor-fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sched-errors{padding:10px;border-radius:0;font-size:12px}
+.sched-copy-from{margin-bottom:6px}
+.sched-copy-days{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sched-copy-days label{flex-direction:row;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:1px solid var(--line-strong);border-radius:0;font-size:13px;color:var(--ink);cursor:pointer}
+.sched-copy-days input{width:16px;height:16px;min-height:0}
+.sched .sched-review{width:min(900px,calc(100vw - 24px))}
+.sched-groups p{display:flex;gap:10px;margin:0;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.sched-groups strong{flex:0 0 108px}
+.sched-review details{margin-top:12px}
+.sched-review details>summary{display:inline-flex;align-items:center;gap:6px;width:max-content;cursor:pointer;font-size:13px;font-weight:600;padding:4px 2px}
+.sched-review details>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sched-review details>summary{list-style:none}
+.sched-review details>summary::-webkit-details-marker{display:none}
+.sched-review details>summary::before{content:'▸';font-size:11px;color:var(--ink-2)}
+.sched-review details[open]>summary::before{content:'▾'}
+.sched-review-scroll{max-height:44dvh;overflow:auto;margin-top:6px;border:1px solid var(--line)}
+.sched-review table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+.sched-review th,.sched-review td{text-align:left;vertical-align:top;padding:8px 10px;border:0;border-bottom:1px solid var(--line-soft);white-space:normal;overflow-wrap:anywhere}
+.sched-review th{position:sticky;top:0;z-index:1;background-color:var(--card-head);border-bottom:1px solid var(--line);font-weight:600;color:var(--ink-2)}
+.sched-review :is(th,td):nth-child(1){width:38%}
+.sched-review :is(th,td):nth-child(2),.sched-review :is(th,td):nth-child(3),.sched-review :is(th,td):nth-child(4){width:13%}
+.sched-review td:nth-child(n+2):nth-child(-n+4){font:500 13px var(--font-mono);font-variant-numeric:tabular-nums}
+.sched-review td small{display:block;color:var(--muted);margin-top:3px;font-family:inherit;font-size:11px;font-weight:400}
+.sched-review td .button{display:flex;width:max-content;min-height:28px;margin-top:6px;padding:0 10px}
+.sched-review .review-invalid{background-color:var(--bad-bg)}
+
+/* ===== Cinema Pearl chamfer (UI-Template.md 3.5) — start ===== */
+/* Top-left + bottom-right 45° cut. Diagonal edges are hard-stop gradients (geometry, not decoration).
+   Elements listed here must set their fill with background-color, never the background shorthand.
+   Never list a box that holds a dropdown, dialog or anything that must overflow it. */
+:is(.week-chip,.sched-event,.sched .sched-chip,.sched kbd,.sched-mini,.series-slot){--cut:var(--cut-xs)}
+:is(.sched input:not([type=checkbox]):not([type=radio]),.sched select,.sched-date,.sched-movie,.strip-movie,.week-add,.sched-x,.sched-seg,.sched-moviepick,.sched-view){--cut:var(--cut-sm)}
+:is(.sched-panel){--cut:var(--cut-md)}
+:is(.week-chip,.sched-event,.sched .sched-chip,.sched kbd,.sched-mini,.series-slot,.sched input:not([type=checkbox]):not([type=radio]),.sched select,.sched-date,.sched-movie,.strip-movie,.week-add,.sched-x,.sched-seg,.sched-panel,.sched-moviepick,.sched-view){border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.sched input:not([type=checkbox]):not([type=radio]),.sched select,.sched-date,.sched-movie,.strip-movie,.sched-x,.sched-panel,.sched .sched-chip){--bevel-corner:var(--line-strong);--bevel-cap:1px;background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px))}
+:is(.sched-movie.active){--bevel-corner:var(--accent);--bevel-cap:4px;background-color:var(--accent-tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+:is(.week-chip,.sched-event,.sched .sched-chip,.sched kbd,.sched-mini,.series-slot,.sched input:not([type=checkbox]):not([type=radio]),.sched select,.sched-date,.sched-movie,.strip-movie,.week-add,.sched-x,.sched-seg,.sched-panel):focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--focus-ring)}
+.sched-movie.active{border-left-color:var(--tone)}
+.sched .sched-seg label:has(input:checked){background-color:var(--accent-tint);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.sched .sched-seg input{clip-path:none!important}
+.sched :is(.week-chip,.sched-event) :is(time,.mono,b){font-family:var(--font-mono)}
+/* ===== Cinema Pearl chamfer — end ===== */
+
+/* ===== Film colour (UI-Template.md 3.5 "Lịch chiếu — màu theo phim") — start ===== */
+.sched-workhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sched-workhead .sched-rooms{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+.sched-workhead .sched-quick{margin-right:auto}
+.sched .sched-room{flex-direction:row;align-items:baseline;gap:8px;min-height:36px;padding:0 12px}
+.sched.is-week .sched-card:first-child{min-height:0}
+.sched .sched-movie{--bevel-corner:var(--tone-bar);--bevel-cap:2px;border:1px solid var(--tone-line);border-left:4px solid var(--tone-bar);background-color:var(--tone-bg);color:var(--ink)}
+.sched .sched-movie.active{--bevel-cap:4.5px;background-color:color-mix(in srgb,var(--tone,var(--ink-2)) 26%,var(--surface));border-color:var(--tone-bar);box-shadow:inset 0 0 0 1px var(--tone-bar)}
+.sched .sched-film{border-color:var(--tone-line);border-left:3px solid var(--tone-bar);background-color:var(--tone-bg)}
+.sched :is(.week-chip,.sched-event){--bevel-corner:var(--tone-bar);--bevel-cap:2.5px;border:1px solid var(--tone-line);border-left:3px solid var(--tone-bar);background-color:var(--tone-bg);background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px));color:var(--ink-2)}
+.sched :is(.week-chip,.sched-event).draft{border-style:dashed solid dashed solid;border-color:var(--muted);border-left-color:var(--tone-bar)}
+.sched :is(.week-chip,.sched-event).fresh{border-color:var(--accent);border-left-color:var(--tone-bar);box-shadow:inset 0 0 0 1px var(--accent)}
+.sched .week-chip.ghost{border-style:dashed;border-color:var(--line-strong);border-left-color:var(--tone-bar);background-color:var(--surface);opacity:.85}
+.sched :is(.week-chip,.sched-event).over{--bevel-corner:var(--line-strong);border-color:var(--line);border-left-color:var(--line-strong);background-color:var(--surface-2);color:var(--muted)}
+.sched :is(.week-chip,.sched-event).error{--bevel-corner:var(--bad-bar);border:1px solid var(--bad-bar);border-left:3px solid var(--bad-bar);background-color:var(--bad-bg);box-shadow:none;color:var(--bad-fg)}
+.sched .chip-body b{font:500 10.5px var(--font-mono);letter-spacing:-.03em;word-spacing:-4px;color:var(--ink)}
+.sched .chip-body{padding:3px 4px}
+.sched .week-cell{padding:5px}
+.sched.is-week .sched-main{padding:10px 12px}
+.sched .chip-body span{color:var(--ink-2)}
+.sched .week-chip.over .chip-body :is(b,span){color:var(--muted)}
+.sched .week-day{align-items:flex-start;padding:7px 10px}
+.sched .week-day strong{font-family:var(--font-display)}
+.sched .sched-weektable th.today .week-day{background-color:transparent;color:var(--accent-ink);box-shadow:inset 0 -2px var(--accent)}
+.sched .sched-legend span:before{background-color:var(--surface);border:1px solid var(--ink-2)}
+.sched .sched-legend .draft:before{border:1px dashed var(--ink-2)}
+.sched .sched-legend .fresh:before{border:2px solid var(--accent)}
+.sched .sched-legend .ghost:before{border:1px dashed var(--line-strong)}
+.sched .sched-legend .over:before{background-color:var(--surface-2);border-color:var(--line)}
+.sched .sched-legend .error:before{background-color:var(--bad-bg);border-color:var(--bad-bar)}
+/* ===== Film colour — end ===== */
+
+/* ===== 16/11/2026: film combobox in the film column, joined view switch, compact rooms with the panel open ===== */
+/* The film list is rolled up under one button (the chosen film); opened, it lists every film to click or drag onto the calendar. */
+.sched .sched-moviepick{--tone-bg:color-mix(in srgb,var(--tone) 22%,var(--surface));--tone-bar:color-mix(in srgb,var(--tone) 88%,var(--ink));display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 10px;border:1px solid var(--line-strong);border-left:4px solid var(--tone-bar);background-color:var(--tone-bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sched .sched-moviepick.is-empty{background-color:var(--card);border-left-color:var(--line-strong)}
+.sched-moviepick-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sched-moviepick-text strong{font-size:13px;font-weight:600;line-height:1.3}
+.sched-moviepick-text small{font-size:11px;color:var(--muted)}
+.sched-moviepick-caret{flex:none;font-size:11px;color:var(--ink-2);transition:transform .15s}
+.sched-moviepick[aria-expanded=true] .sched-moviepick-caret{transform:rotate(180deg)}
+/* Floats under the button (placed by the script), so opening it never moves the calendar or the save bar. */
+.sched-pick-list{position:fixed;z-index:40;display:flex;flex-direction:column;gap:6px;padding:6px;background-color:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.sched-pick-list .sched-movies{padding:2px}
+/* While a film is carried the list lets the pointer through, so the day under it can take the drop. */
+.sched-pick-list.is-dragging{opacity:.35;pointer-events:none}
+.sched-pick-list .sched-movies{flex:1 1 auto;min-height:0;overflow:auto}
+.sched-pick-list .sched-movie{flex:none;min-height:0;padding:5px 8px;font-size:12px;cursor:grab}
+.sched-pick-list input{min-height:32px;font-size:13px}
+.sched-pick-list .sched-movie:active{cursor:grabbing}
+.sched-pick-hint{flex:none;font-size:11px;color:var(--muted)}
+.sched-movie-all{flex:none;min-height:30px;padding:0 10px;border:1px dashed var(--line-strong);background-color:transparent;color:var(--brand);font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer}
+.sched-movie-all:hover{background-color:var(--canvas)}
+.sched-board .sched-col.drop-on{background-color:var(--ok-bg)}
+/* Thêm suất panel: one select for the room, one select per film row */
+.sched .sched-roompick{min-height:36px;font-weight:600}
+.sched .sched-film-pick{min-height:30px;padding:0 6px;border-color:var(--tone-line);background-color:var(--card);font-size:13px;font-weight:600}
+.sched-addfilm{margin-top:6px}
+/* With the panel open the room is picked in the panel, so the room tabs step aside instead of stacking into a column. */
+.sched.has-panel .sched-workhead .sched-rooms{display:none}
+.sched.has-panel .sched-workhead{justify-content:flex-end}
+/* Cả tuần | Theo giờ: one joined control on a grey track; the chosen view is the raised white segment with the accent underline. */
+.admin-compact .sched-bar .sched-view{display:inline-flex;align-items:stretch;gap:2px;padding:3px;border:1px solid var(--line-strong);background-color:var(--surface-2)}
+.admin-compact .sched-bar .sched-view .button{min-height:30px;padding:0 14px;border:0;margin:0;background-color:transparent;color:var(--ink-2);font-weight:500;clip-path:none}
+.admin-compact .sched-bar .sched-view .button:hover:not(.active){background-color:var(--card);color:var(--ink)}
+.admin-compact .sched-bar .sched-view .button.active{background-color:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent),0 0 0 1px var(--line)}

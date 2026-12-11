@@ -1,0 +1,369 @@
+/* Admin — phương án B "Thẻ màu nhạt" (UI-Template.md §3.4, chốt 13/11/2026). Loaded last on every Admin page.
+   Colour always carries meaning (status, channel, kind); white cards on a light canvas; group icons in the sidebar.
+   Desktop only (≥1366×768). No business behaviour lives here. */
+body.admin-compact{--shadow:0 8px 24px rgba(20,23,28,.16);
+  background-color:var(--canvas);color:var(--ink);font-family:var(--font);font-variant-numeric:tabular-nums
+}
+.admin-compact :focus-visible{outline:2px solid var(--brand)!important;outline-offset:2px}
+.admin-compact a{color:var(--brand)}
+.admin-compact h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.admin-compact h2{font-size:16px;font-weight:600;letter-spacing:0}
+.admin-compact .muted,.admin-compact small{color:var(--muted)}
+
+/* Header — left cluster (sidebar toggle, arrows, logo) kept exactly as approved */
+.admin-compact .ops-header{height:56px;padding:0 24px 0 12px;border-bottom:1px solid var(--line);background-color:var(--card);box-shadow:none}
+.admin-compact .ops-header .brand{font-size:21px;color:var(--brand)}
+.admin-compact .ops-header .brand strong{color:var(--accent)}
+.admin-compact .ops-header .brand-symbol{width:28px;height:28px}
+.admin-compact .nav-control{border-radius:0;color:var(--ink-2)}
+.admin-compact .nav-control:hover:not(:disabled){background-color:var(--canvas)}
+.admin-compact .nav-control:disabled{color:var(--line-strong)}
+.admin-compact .ops-role{font-size:14px;font-weight:400;color:var(--muted);border-left-color:var(--line)}
+.admin-compact .ops-account{font-size:14px;gap:20px}
+.admin-compact .ops-site.button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;font-size:14px;font-weight:600;text-decoration:none}
+.admin-compact .ops-site svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-compact .ops-user{color:var(--muted)}
+.admin-compact .ops-header .text-button{color:var(--brand);font-size:14px;font-weight:500}
+
+/* Sidebar — flat list like a chat app (chốt 13/11/2026): one stroke icon per item, small non-clickable section labels,
+   no collapsible groups. Areas with several screens open as tabs (.hub-tabs) at the top of the page. */
+.admin-compact .ops-sidebar{background-color:var(--card);border-right:1px solid var(--line);padding:12px 10px 24px}
+.admin-compact .sidebar-heading{display:none}
+/* app.css paints every <nav> navy for the public site header; admin navs sit on white */
+.admin-compact .sidebar-nav{display:flex;background:none}
+.admin-compact .sidebar-nav{flex-direction:column;gap:2px}
+.admin-compact .ops-sidebar a:focus-visible{outline:2px solid var(--brand)!important;outline-offset:-2px}
+.admin-compact .ops-sidebar a:focus:not(:focus-visible){outline:none!important}
+.admin-compact .nav-section{margin:14px 0 4px;padding:0 10px;font-size:12px;font-weight:500;color:var(--muted)}
+.admin-compact .nav-item{display:flex;align-items:center;gap:12px;min-height:36px;padding:0 10px;border-radius:0;font-size:14px;font-weight:500;color:var(--ink-2);text-decoration:none}
+.admin-compact .nav-item .nav-icon{color:var(--muted)}
+.admin-compact .nav-item:hover{background-color:var(--canvas);color:var(--ink)}
+.admin-compact .nav-item.active{background-color:var(--brand-soft);color:var(--brand);font-weight:600}
+.admin-compact .nav-item.active .nav-icon{color:var(--brand)}
+.admin-compact .nav-svg{stroke-width:1.6}
+/* Sidebar group (Lịch chiếu, chốt 14/11/2026): the area opens to its screens as indented sub-items; the page carries no tab strip. */
+.admin-compact .nav-group>summary{list-style:none;cursor:pointer}
+.admin-compact .nav-group>summary::-webkit-details-marker{display:none}
+.admin-compact .nav-group>summary::after{content:none!important}
+.admin-compact .nav-group>summary .nav-label{flex:1}
+.admin-compact .nav-caret{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;color:var(--muted);transition:transform .15s}
+.admin-compact .nav-group[open]>summary .nav-caret{transform:rotate(90deg)}
+.admin-compact .nav-group>summary.active{background:none;color:var(--brand)}
+.admin-compact .nav-children{display:grid;gap:2px;margin:2px 0 4px 21px;padding-left:12px;border-left:1px solid var(--line)}
+.admin-compact .nav-child{display:flex;align-items:center;min-height:32px;padding:0 10px;border-radius:0;font-size:14px;font-weight:500;color:var(--ink-2);text-decoration:none}
+.admin-compact .nav-child:hover{background-color:var(--canvas);color:var(--ink)}
+.admin-compact .nav-child.active{background-color:var(--brand-soft);color:var(--brand);font-weight:600}
+.admin-compact .nav-group summary:focus-visible{outline:2px solid var(--brand)!important;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.admin-compact .nav-caret{transition:none}}
+/* Account block pinned to the sidebar bottom (chốt 13/11/2026): who is signed in + "Đăng xuất" as a sidebar row */
+.admin-compact .sidebar-account{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:4px}
+.admin-compact .account-who{display:flex;align-items:center;gap:10px;padding:4px 10px;min-width:0}
+.admin-compact .account-avatar{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background-color:var(--btn-dark);color:var(--card);font-size:13px;font-weight:600}
+.admin-compact .account-text{display:grid;min-width:0;line-height:1.3}
+.admin-compact .account-text strong{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-compact .account-text small{font-size:12px;color:var(--muted)}
+.admin-compact button.nav-item{width:100%;border:0;background:none;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+.admin-compact button.nav-item.logout:hover{background-color:var(--bad-bg);color:var(--bad-fg)}
+.admin-compact button.nav-item.logout:hover .nav-icon{color:var(--bad-fg)}
+.admin-compact .ops-sidebar button:focus-visible{outline:2px solid var(--brand)!important;outline-offset:-2px}
+
+/* Area heading + tabs (Kinh doanh, Nội dung, Hệ thống, Lịch chiếu, Rạp & phòng) */
+.admin-compact .hub-head{margin:2px 0 4px}
+.admin-compact .hub-head h1{margin:0 0 12px}
+/* Switcher tabs (hub tabs + order channels), chốt 13/11/2026: a white segmented strip with 1px dividers, so the
+   choice reads as a control, not as text. Active segment: brand-soft fill, brand text, 3px brand underline. */
+.admin-compact :is(.hub-tabs,.channel-tabs){display:inline-flex!important;gap:0!important;max-width:100%;margin:0 0 16px;padding:0;background-color:var(--card)!important;border:1px solid var(--line-strong);border-radius:0;overflow:hidden}
+.admin-compact :is(.hub-tabs,.channel-tabs) a{display:flex;align-items:center;min-height:42px;margin:0;padding:0 20px;border:0;border-left:1px solid var(--line-strong);border-bottom:3px solid transparent;border-top:3px solid transparent;border-radius:0;background:none!important;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.admin-compact :is(.hub-tabs,.channel-tabs) a:first-child{border-left:0}
+.admin-compact :is(.hub-tabs,.channel-tabs) a:hover{background-color:var(--canvas)!important;color:var(--ink)}
+.admin-compact :is(.hub-tabs a.active,.channel-tabs a[aria-current=page]){background-color:var(--brand-soft)!important;color:var(--brand)!important;border-bottom-color:var(--brand)}
+.admin-compact .hub-head + .page-heading{margin-top:0}
+.admin-compact .page-heading .button{flex:none;white-space:nowrap}
+
+/* Content on the canvas */
+.admin-compact .ops-main{padding:24px 32px 48px;background-color:var(--canvas)}
+.admin-compact .ops-breadcrumb{display:flex;gap:6px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.admin-compact .ops-breadcrumb a{color:var(--brand)}
+.admin-compact .notice{background-color:var(--card);border:1px solid var(--line);border-radius:0;padding:12px 16px;color:var(--ink-2);font-size:13px;box-shadow:none}
+.admin-compact .action-notice{background-color:var(--ok-bg);border:1px solid var(--ok-line);border-radius:0;padding:10px 14px;color:var(--ok-fg);font-size:14px;box-shadow:none}
+.admin-compact .form-error{background-color:var(--bad-bg);border:1px solid var(--bad-line);border-radius:0;padding:10px 14px;color:var(--bad-fg);font-size:14px;box-shadow:none}
+
+/* Cards */
+.admin-compact :is(.panel,.mf-card,.chart-panel,.table-wrap,.ops-filters){background-color:var(--card);border:1px solid var(--line);border-radius:0;box-shadow:none}
+.admin-compact :is(.panel,.mf-card,.chart-panel){padding:16px 18px;margin:0 0 16px}
+.admin-compact .panel-heading{border:0;padding:0;margin-bottom:12px}
+.admin-compact .panel-heading h2{font-size:16px;font-weight:600}
+
+/* Chips: square, light fill, same-hue text, 1px border. Always text, never colour alone. */
+.admin-compact :is(.status-badge,.channel-badge,.badge){display:inline-flex;align-items:center;gap:0;min-height:24px;padding:0 8px;border:1px solid var(--off-line);border-radius:0;background-color:var(--off-bg);color:var(--off-fg);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+.admin-compact .status-badge::before,.admin-compact .badge::before{content:none!important;display:none!important}
+.admin-compact .status-badge.tone-ok{background-color:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
+.admin-compact .status-badge.tone-info{background-color:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+.admin-compact .status-badge.tone-warn{background-color:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.admin-compact .status-badge:is(.tone-bad,.tone-danger,.tone-error){background-color:var(--bad-bg);color:var(--bad-fg);border-color:var(--bad-line)}
+.admin-compact .status-badge:is(.tone-muted,.tone-neutral){background-color:var(--off-bg);color:var(--off-fg);border-color:var(--off-line)}
+.admin-compact .channel-badge.online{background-color:var(--info-bg);color:var(--info-fg);border-color:var(--info-line)}
+.admin-compact .channel-badge.counter{background-color:var(--counter-bg);color:var(--counter-fg);border-color:var(--counter-line)}
+.admin-compact .channel-badge+small{display:block;margin-top:4px}
+.admin-compact .live-indicator{display:inline-flex;align-items:center;gap:6px;background:none;padding:0;color:var(--ok-fg);font-size:12px;font-weight:500}
+.admin-compact .live-indicator::before{content:"";width:8px;height:8px;border-radius:0;background-color:var(--ok-bar)}
+
+/* Tables inside cards */
+.admin-compact .table-wrap{overflow:hidden;margin-top:0}
+.admin-compact table{border-collapse:collapse;background:none;font-size:13px}
+.admin-compact thead th,.admin-compact th{background-color:var(--card-head)!important;font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--line);padding:11px 12px}
+.admin-compact tbody td{border-bottom:1px solid var(--line-soft);padding:10px 12px;height:44px;background-color:var(--card)}
+.admin-compact tbody tr:last-child td{border-bottom:0}
+.admin-compact tbody tr:nth-child(even) td{background-color:var(--card)}
+.admin-compact tbody tr:hover td{background-color:var(--card-head)}
+.admin-compact td strong{font-weight:600}
+
+/* KPI cards: 3px meaning bar + light icon tile */
+.admin-compact .kpi-grid{gap:12px;border:0;margin-bottom:16px}
+.admin-compact .kpi-card{position:relative;background-color:var(--card);border:1px solid var(--line);border-top:3px solid var(--info-bar);border-radius:0;box-shadow:none;padding:14px 16px}
+.admin-compact .kpi-card+.kpi-card{border-left:1px solid var(--line)}
+.admin-compact .kpi-label{display:flex;align-items:center;justify-content:flex-start;flex-direction:row;gap:10px;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.admin-compact .kpi-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:0;background-color:var(--info-bg);color:var(--info-fg)}
+.admin-compact .kpi-icon svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-compact .kpi-card>strong{font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--ink)!important}
+.admin-compact .kpi-card>strong.zero{color:var(--ink)!important;font-weight:700}
+.admin-compact .kpi-change{font-size:12px;font-weight:500;background:none;padding:0;color:var(--info-fg)}
+.admin-compact .kpi-card.tone-ok{border-top-color:var(--ok-bar)}.admin-compact .kpi-card.tone-ok .kpi-icon{background-color:var(--ok-bg);color:var(--ok-fg)}.admin-compact .kpi-card.tone-ok .kpi-change{color:var(--ok-fg)}
+.admin-compact .kpi-card.tone-bad{border-top-color:var(--bad-bar)}.admin-compact .kpi-card.tone-bad .kpi-icon{background-color:var(--bad-bg);color:var(--bad-fg)}.admin-compact .kpi-card.tone-bad .kpi-change{color:var(--bad-fg)}
+.admin-compact .kpi-card.tone-warn{border-top-color:var(--warn-bar)}.admin-compact .kpi-card.tone-warn .kpi-icon{background-color:var(--warn-bg);color:var(--warn-fg)}.admin-compact .kpi-card.tone-warn .kpi-change{color:var(--warn-fg)}
+.admin-compact .kpi-card.tone-special{border-top-color:var(--special-bar)}.admin-compact .kpi-card.tone-special .kpi-icon{background-color:var(--special-bg);color:var(--special-fg)}.admin-compact .kpi-card.tone-special .kpi-change{color:var(--special-fg)}
+.admin-compact .split-bar .track{fill:var(--line-soft)}
+.admin-compact .split-bar .online,.admin-compact .chart-legend .online::before{fill:var(--brand);background-color:var(--btn-dark)}
+.admin-compact .split-bar .counter,.admin-compact .chart-legend .counter::before{fill:var(--counter-bar);background-color:var(--counter-bar)}
+.admin-compact .chart-bar{fill:var(--brand)}
+.admin-compact .chart-bar-counter{fill:var(--counter-bar)}
+.admin-compact .revenue-chart .chart-bar:hover{fill:var(--blue-2)}
+
+/* Cash flow */
+.admin-compact .flow-table{border:1px solid var(--line);border-radius:0;overflow:hidden}
+.admin-compact .flow-table>div{padding:10px 14px;background-color:var(--card);border-bottom:1px solid var(--line-soft)}
+.admin-compact .flow-table dt{color:var(--ink)}
+.admin-compact .flow-table .in dd{color:var(--ok-fg)}
+.admin-compact .flow-table .out dd{color:var(--bad-fg)}
+.admin-compact .flow-table .net{background-color:var(--info-bg)}
+.admin-compact .flow-table .net dd{color:var(--info-fg);font-size:16px}
+.admin-compact .flow-table .held{background-color:var(--warn-bg)}
+.admin-compact .flow-table .held dd{color:var(--warn-fg)}
+.admin-compact .operation-section>summary{border:1px solid var(--line);border-radius:0;background-color:var(--card);padding:10px 12px;margin-bottom:8px}
+.admin-compact .operation-section>summary strong{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid var(--off-line);border-radius:0;background-color:var(--off-bg);color:var(--off-fg);font-size:12px;font-weight:600}
+.admin-compact .drawer-total{background-color:var(--counter-bg);border:1px solid var(--counter-line);border-radius:0;padding:12px 14px}
+.admin-compact .drawer-total strong{font-size:28px;font-weight:700;color:var(--counter-fg)!important}
+.admin-compact .catalog-context{background-color:var(--card);border:1px solid var(--line);border-radius:0;padding:12px 16px;font-size:13px;color:var(--muted)}
+.admin-compact .flow-in>strong,.admin-compact .flow-out>strong{color:var(--ink)!important}
+
+/* Empty = one line, no dashed box, no illustration */
+.admin-compact .empty{display:block;border:0;border-radius:0;background:none;padding:14px 0;color:var(--muted);font-size:13px;text-align:left}
+.admin-compact .empty-inline::before,.admin-compact .chart-empty::before,.admin-compact .empty::before{display:none!important}
+.admin-compact .empty-inline{color:var(--muted)}
+
+/* Buttons: blue = work (filter, refresh, submit), orange = create/sell (one per screen), outline = secondary */
+.admin-compact .button{min-height:38px;padding:0 16px;border:1px solid var(--brand);border-radius:0;background-color:var(--btn-dark);color:#fff;font-size:13px;font-weight:600;letter-spacing:0;box-shadow:none}
+.admin-compact .button:hover{background-color:var(--btn-dark-hover);border-color:var(--blue-2);color:#fff}
+.admin-compact .button.secondary{background-color:var(--card);color:var(--ink);border-color:var(--line-strong)}
+.admin-compact .button.secondary:hover{background-color:var(--card);border-color:var(--brand);color:var(--brand)}
+.admin-compact .button.danger{background-color:var(--card);color:var(--bad-fg);border-color:var(--bad-line)}
+.admin-compact .button.danger:hover{border-color:var(--bad-fg);background-color:var(--bad-bg);color:var(--bad-fg)}
+.admin-compact .button:disabled{background-color:var(--off-bg);color:var(--faint);border-color:var(--off-line)}
+.admin-compact :is(.form-savebar,.mf-savebar) .button:not(.secondary):not(.danger),.admin-compact .button.primary{background-color:var(--accent);border-color:var(--accent);color:var(--accent-on)}
+.admin-compact :is(.form-savebar,.mf-savebar) .button:not(.secondary):not(.danger):hover,.admin-compact .button.primary:hover{background-color:var(--orange-hover);border-color:var(--orange-hover);color:var(--accent-on)}
+.admin-compact .text-button{color:var(--brand)}
+.admin-compact .row-actions .action-btn,.admin-compact .pager-btn{min-height:32px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);color:var(--ink-2)}
+.admin-compact .row-actions .action-btn.primary{border-color:var(--brand-line);background-color:var(--brand-soft);color:var(--brand)}
+.admin-compact .row-actions .action-btn:hover,.admin-compact .row-actions .action-btn.primary:hover,.admin-compact .pager-btn:hover:not(:disabled){border-color:var(--brand);background-color:var(--brand-soft);color:var(--brand)}
+.admin-compact .widget-more{border-radius:0;padding:4px 8px;color:var(--brand);font-weight:600}
+.admin-compact .widget-more:hover{background-color:var(--brand-soft)}
+.admin-compact .ops-pagination a{color:var(--brand)}
+
+/* Inputs */
+.admin-compact input:not([type=checkbox]):not([type=radio]):not([type=range]),.admin-compact select,.admin-compact textarea{border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);box-shadow:none;font-size:14px}
+.admin-compact input:focus,.admin-compact select:focus,.admin-compact textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.admin-compact label{color:var(--ink-2)}
+
+/* Tabs / segmented: brand for the chosen item */
+.admin-compact .account-tabs a.active,.admin-compact .setup-steps a.active{background-color:var(--btn-dark);color:#fff;border-color:var(--brand)}
+.admin-compact .setup-steps a:hover{background-color:var(--brand-soft);color:var(--brand)}
+.admin-compact .cinema-context{background-color:var(--card);border:1px solid var(--line);border-radius:0;padding:10px 14px;color:var(--ink-2)}
+.admin-compact .cinema-context>strong{color:var(--brand)}
+.admin-compact details.disclosure[open]>summary,.admin-compact .disclosure-icon{color:var(--brand)}
+.admin-compact .disclosure-icon{border-color:var(--line-strong);background-color:var(--card)}
+
+/* Dialogs and floating menus keep the only shadow */
+.admin-compact dialog,.admin-compact .admin-form-dialog{border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow)}
+.admin-compact .row-menu-list{border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow)}
+.admin-compact #toast{border-radius:0;background-color:var(--ink);color:#fff}
+
+/* Dashboard */
+.admin-compact .dash-board{gap:16px;margin-bottom:16px}
+.admin-compact .dash-lane{gap:16px}
+.admin-compact .dash-pair{gap:16px}
+.admin-compact .dash-board .panel{margin:0}
+.admin-compact .dash-head{margin-bottom:16px}
+.admin-compact .dash-head .muted strong{font-weight:600;color:var(--ink)}
+
+/* Order summary / stats grid → KPI cards (orders: total · paid · waiting · cancelled) */
+.admin-compact :is(.order-summary,.stats-grid){gap:12px;border:0;margin:0 0 16px}
+.admin-compact :is(.order-summary>div,.stats-grid .stat-card){background-color:var(--card);border:1px solid var(--line);border-top:3px solid var(--info-bar);border-radius:0;box-shadow:none;padding:12px 16px}
+.admin-compact :is(.order-summary>div,.stats-grid .stat-card)+:is(div,.stat-card){border-left:1px solid var(--line)}
+.admin-compact .order-summary>div:nth-child(2){border-top-color:var(--ok-bar)}
+.admin-compact .order-summary>div:nth-child(3){border-top-color:var(--warn-bar)}
+.admin-compact .order-summary>div:nth-child(4){border-top-color:var(--bad-bar)}
+.admin-compact .order-summary>div:nth-child(2) strong{color:var(--ok-fg)}
+.admin-compact .order-summary>div:nth-child(3) strong{color:var(--warn-fg)}
+.admin-compact .order-summary>div:nth-child(4) strong{color:var(--bad-fg)}
+.admin-compact :is(.order-summary,.stats-grid) small,.admin-compact .stats-grid .stat-card>span{font-size:12px;color:var(--muted)}
+.admin-compact :is(.order-summary,.stats-grid) strong{font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.admin-compact :is(.order-summary,.stats-grid) strong.zero{font-weight:700}
+
+/* Filters card */
+.admin-compact .ops-filters{padding:14px 16px;margin-bottom:12px}
+.admin-compact .ops-filters label,.admin-compact .ops-filters span{font-size:12px;font-weight:500;color:var(--muted)}
+
+/* Channel tabs: underline in brand */
+
+/* Movie form */
+.admin-compact .mf-side section{background-color:var(--card);border:1px solid var(--line);border-radius:0;padding:14px 16px}
+.admin-compact .mf-side h2{text-transform:none;letter-spacing:0;font-size:16px;font-weight:600;color:var(--ink)}
+.admin-compact .mf-step{border-radius:0;background-color:var(--brand-soft);color:var(--brand)}
+.admin-compact .mf-seg-option span,.admin-compact .mf-chip{border-radius:0;border-color:var(--line-strong)}
+.admin-compact .mf-seg-option input:checked+span,.admin-compact .mf-chip:has(input:checked),.admin-compact .mf-chip.is-selected{border-color:var(--brand);background-color:var(--brand-soft);color:var(--brand);box-shadow:none}
+.admin-compact .mf-seg-option input:checked+span small,.admin-compact .mf-seg-option input:checked+span strong{color:var(--brand)}
+.admin-compact .mf-field :is(input[type=text],input[type=number],input[type=date],input[type=search],textarea){border-radius:0;border-color:var(--line-strong)}
+.admin-compact .mf-ready{border-radius:0;background-color:var(--ok-bg);color:var(--ok-fg);padding:10px 12px}
+.admin-compact .mf-savebar{background-color:var(--card);border-top:1px solid var(--line);box-shadow:none}
+.admin-compact .mf-savebar .button{min-height:40px;padding:0 20px}
+
+/* ===== Cinema Pearl chamfer (UI-Template.md 3.5) — start ===== */
+/* Top-left + bottom-right 45° cut. Diagonal edges are hard-stop gradients (geometry, not decoration).
+   Elements listed here must set their fill with background-color, never the background shorthand.
+   Never list a box that holds a dropdown, dialog or anything that must overflow it. */
+:is(.admin-compact :is(.status-badge,.admin-compact .channel-badge,.admin-compact .badge),.admin-compact .kpi-icon,.admin-compact .pager-btn,.admin-compact .row-actions .action-btn,.admin-compact .mf-step){--cut:var(--cut-xs)}
+:is(.admin-compact .button,.admin-compact input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),.admin-compact select,.admin-compact textarea,.admin-compact :is(.hub-tabs,.admin-compact .channel-tabs) a,.admin-compact .nav-item,.admin-compact .nav-child,.admin-compact .icon-button,.admin-compact .account-tabs a){--cut:var(--cut-sm)}
+:is(.admin-compact .kpi-card,.admin-compact :is(.chart-panel,.admin-compact .table-wrap),.admin-compact .notice,.admin-compact .action-notice,.admin-compact .form-error,.admin-compact .empty,.admin-compact .catalog-context,.admin-compact .cinema-context,.admin-compact :is(.order-summary>div,.admin-compact .stats-grid .stat-card),.admin-compact .drawer-total,.admin-compact .mf-side section){--cut:var(--cut-md)}
+:is(.admin-compact :is(.status-badge,.admin-compact .channel-badge,.admin-compact .badge),.admin-compact .kpi-icon,.admin-compact .pager-btn,.admin-compact .row-actions .action-btn,.admin-compact .mf-step,.admin-compact .button,.admin-compact input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),.admin-compact select,.admin-compact textarea,.admin-compact :is(.hub-tabs,.admin-compact .channel-tabs) a,.admin-compact .nav-item,.admin-compact .nav-child,.admin-compact .icon-button,.admin-compact .account-tabs a,.admin-compact .kpi-card,.admin-compact :is(.chart-panel,.admin-compact .table-wrap),.admin-compact .notice,.admin-compact .action-notice,.admin-compact .form-error,.admin-compact .empty,.admin-compact .catalog-context,.admin-compact .cinema-context,.admin-compact :is(.order-summary>div,.admin-compact .stats-grid .stat-card),.admin-compact .drawer-total,.admin-compact .mf-side section){border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.admin-compact .button.secondary,.admin-compact .button.danger,.admin-compact input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),.admin-compact select,.admin-compact textarea,.admin-compact :is(.hub-tabs,.admin-compact .channel-tabs) a,.admin-compact .icon-button,.admin-compact .pager-btn,.admin-compact .row-actions .action-btn,.admin-compact :is(.status-badge,.admin-compact .channel-badge,.admin-compact .badge),.admin-compact :is(.chart-panel,.admin-compact .table-wrap),.admin-compact .notice,.admin-compact .action-notice,.admin-compact .form-error,.admin-compact .catalog-context,.admin-compact .cinema-context,.admin-compact :is(.order-summary>div,.admin-compact .stats-grid .stat-card),.admin-compact .drawer-total,.admin-compact .mf-side section){background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px))}
+:is(.admin-compact .nav-item.active,.admin-compact .nav-child.active,.admin-compact :is(.hub-tabs a.active,.admin-compact .channel-tabs a[aria-current=page]),.admin-compact .account-tabs a.active){background-color:var(--accent-tint)!important;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)!important}
+:is(.admin-compact :is(.panel,.admin-compact .mf-card,.admin-compact .ops-filters)){--cut:var(--cut-md);position:relative;isolation:isolate;border-radius:0;border-color:transparent;background-color:transparent;box-shadow:none}
+:is(.admin-compact :is(.panel,.admin-compact .mf-card,.admin-compact .ops-filters))::before{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;background-color:var(--frame-bg,var(--surface));clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.admin-compact :is(.panel,.admin-compact .mf-card,.admin-compact .ops-filters))::after{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;border:1px solid var(--frame-line,var(--line));background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px));clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.admin-compact :is(.status-badge,.admin-compact .channel-badge,.admin-compact .badge),.admin-compact .kpi-icon,.admin-compact .pager-btn,.admin-compact .row-actions .action-btn,.admin-compact .mf-step,.admin-compact .button,.admin-compact input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),.admin-compact select,.admin-compact textarea,.admin-compact :is(.hub-tabs,.admin-compact .channel-tabs) a,.admin-compact .nav-item,.admin-compact .nav-child,.admin-compact .icon-button,.admin-compact .account-tabs a,.admin-compact .kpi-card,.admin-compact :is(.chart-panel,.admin-compact .table-wrap),.admin-compact .notice,.admin-compact .action-notice,.admin-compact .form-error,.admin-compact .empty,.admin-compact .catalog-context,.admin-compact .cinema-context,.admin-compact :is(.order-summary>div,.admin-compact .stats-grid .stat-card),.admin-compact .drawer-total,.admin-compact .mf-side section):focus-visible{outline:0!important;box-shadow:inset 0 0 0 2px var(--focus-ring)}
+body.admin-compact{font-family:var(--font)}
+.admin-compact :is(h1,h2,h3,.kpi-card>strong){font-family:var(--font-display)}
+.admin-compact :focus-visible{outline-color:var(--focus-ring)!important}
+.admin-compact .ops-header,.admin-compact .ops-sidebar{background-color:var(--bg-elev)}
+.admin-compact .ops-header .brand{color:var(--ink)}
+.admin-compact .nav-item:hover,.admin-compact .nav-child:hover{background-color:var(--surface-2)}
+.admin-compact .nav-item.active .nav-icon{color:var(--accent-ink)}
+.admin-compact :is(.hub-tabs,.channel-tabs){gap:6px!important;border:0;background-color:transparent!important;overflow:visible}
+.admin-compact :is(.hub-tabs,.channel-tabs) a,.admin-compact :is(.hub-tabs,.channel-tabs) a:first-child{min-height:38px;border:1px solid var(--line);background-color:var(--surface)!important}
+.admin-compact :is(.hub-tabs,.channel-tabs) a:hover{background-color:var(--surface-2)!important}
+.admin-compact :is(.hub-tabs a.active,.channel-tabs a[aria-current=page]){border-color:var(--accent)}
+.admin-compact .button{border-color:var(--btn-dark)}
+.admin-compact .button:hover{border-color:var(--btn-dark-hover)}
+.admin-compact .button.secondary{border-color:var(--line-strong)}
+.admin-compact .button.secondary:hover{border-color:var(--ink);color:var(--ink)}
+.admin-compact .button.danger{border-color:var(--bad-line)}
+.admin-compact :is(.form-savebar,.mf-savebar) .button:not(.secondary):not(.danger),.admin-compact .button.primary{border-color:var(--accent)}
+.admin-compact .kpi-card{background-origin:border-box}
+.admin-compact th{font-family:var(--font)}
+/* Diagonal = border (17/11/2026). The cut is part of the outline: every chamfered box that has a border carries the diagonal,
+   in the same colour and width as its side borders, so the line runs unbroken round both cuts (no darker or thicker caps).
+   Rule: --bevel-corner always names the same token as that state's border-color. Boxes without a border (kpi-icon, mf-step,
+   solid dark/accent buttons) are only cut. */
+:is(.admin-compact .button,.admin-compact .icon-button,.admin-compact .nav-item.active,.admin-compact .nav-child.active,.admin-compact .account-tabs a,.admin-compact .kpi-card,.admin-compact .empty,.admin-compact .action-notice,.admin-compact .form-error,.admin-compact .chart-panel,.admin-compact .table-wrap,.admin-compact .notice){--bevel-cap:1px;background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px))}
+:is(.admin-compact .chart-panel,.admin-compact .table-wrap,.admin-compact .notice,.admin-compact .catalog-context,.admin-compact .cinema-context,.admin-compact .order-summary>div,.admin-compact .stats-grid .stat-card,.admin-compact .mf-side section,.admin-compact .kpi-card,.admin-compact .empty,.admin-compact .icon-button,.admin-compact :is(.hub-tabs,.channel-tabs) a,.admin-compact .account-tabs a){--bevel-corner:var(--line)}
+:is(.admin-compact :is(.panel,.mf-card,.ops-filters)){--bevel-corner:var(--frame-line,var(--line))}
+.admin-compact :is(input,select,textarea,.pager-btn,.row-actions .action-btn){--bevel-corner:var(--line-strong)}
+.admin-compact .button{--bevel-corner:var(--btn-dark)}
+.admin-compact .button:hover{--bevel-corner:var(--btn-dark-hover)}
+.admin-compact :is(.form-savebar,.mf-savebar) .button:not(.secondary):not(.danger),.admin-compact .button.primary{--bevel-corner:var(--accent)}
+.admin-compact .button.secondary{--bevel-corner:var(--line-strong)}
+.admin-compact .button.secondary:hover{--bevel-corner:var(--ink)}
+.admin-compact .button.danger{--bevel-corner:var(--bad-line)}
+.admin-compact .button.danger:hover{--bevel-corner:var(--bad-fg)}
+.admin-compact :is(input,select,textarea):focus{--bevel-corner:var(--brand)}
+.admin-compact .row-actions .action-btn.primary{--bevel-corner:var(--brand-line)}
+.admin-compact :is(.row-actions .action-btn,.row-actions .action-btn.primary,.pager-btn:not(:disabled)):hover{--bevel-corner:var(--brand)}
+.admin-compact :is(.status-badge,.channel-badge,.badge){--bevel-corner:var(--off-line)}
+.admin-compact .status-badge.tone-ok{--bevel-corner:var(--ok-line)}
+.admin-compact :is(.status-badge.tone-info,.channel-badge.online){--bevel-corner:var(--info-line)}
+.admin-compact .status-badge.tone-warn{--bevel-corner:var(--warn-line)}
+.admin-compact .status-badge:is(.tone-bad,.tone-danger,.tone-error),.admin-compact .form-error{--bevel-corner:var(--bad-line)}
+.admin-compact .channel-badge.counter,.admin-compact .drawer-total{--bevel-corner:var(--counter-line)}
+.admin-compact .action-notice{--bevel-corner:var(--ok-line)}
+/* Selected tab: 1px accent border + 1px inset ring reads as 2px, so the diagonal is 2px. Sidebar item has no border, only the ring. */
+:is(.admin-compact :is(.hub-tabs a.active,.channel-tabs a[aria-current=page]),.admin-compact .account-tabs a.active){--bevel-corner:var(--accent);--bevel-cap:2px}
+:is(.admin-compact .nav-item.active,.admin-compact .nav-child.active){--bevel-corner:var(--accent);--bevel-cap:1px}
+.admin-compact input:autofill{border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21'%3E%3Cpath fill-rule='evenodd' fill='%23AEBACB' d='M7 0H21V14L14 21H0V7ZM7.414 1H20V13.586L13.586 20H1V7.414Z'/%3E%3C/svg%3E") 7/7px/0 stretch}
+/* Area tabs carry background:none!important from the older tab bar, so their diagonals need !important too. */
+.admin-compact :is(.hub-tabs,.channel-tabs) a{background-origin:border-box!important;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px))!important}
+/* Tables never cut their last columns: headers wrap, the card scrolls sideways only if it still cannot fit. */
+.admin-compact .table-wrap{overflow-x:auto}
+.admin-compact .management-table th{white-space:normal;min-width:64px}
+.admin-compact .management-table th:last-child{white-space:nowrap}
+/* ===== Cinema Pearl chamfer — end ===== */
+
+/* ===== Area header in one row + Rạp & phòng (16/11/2026) =====
+   Heading, tabs, count and the add button share one row (the breadcrumb repeated them). Rạp & phòng: filters on one line,
+   a slim Rạp › Phòng › Ghế trail instead of the "Rạp đang quản lý" card, counts link to the next level, and the list card
+   fits the window so only the table scrolls. Desktop only (≥1366×768). */
+.admin-compact .hub-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;margin:0 0 12px}
+.admin-compact .hub-head h1{margin:0;font-size:22px;line-height:1.3}
+.admin-compact .hub-head :is(.hub-tabs){margin:0}
+.admin-compact .hub-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
+.admin-compact .hub-tools:empty{display:none}
+.admin-compact .hub-tools .list-count{margin:0;font-size:13px;white-space:nowrap}
+.admin-compact .hub-tools .button{flex:none;white-space:nowrap}
+.admin-compact .count-link{color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+.admin-compact .count-link:hover{text-decoration:underline}
+.admin-compact .ops-filters.is-inline{flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:12px}
+.admin-compact .ops-filters.is-inline label{display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:220px;white-space:nowrap}
+.admin-compact .ops-filters.is-inline :is(input,select){flex:1 1 auto;min-width:0;min-height:36px;margin-top:0}
+.admin-compact .ops-filters.is-inline .button{min-height:36px}
+html:has(.hub-fit),body:has(.hub-fit){height:100%;overflow:hidden}
+body.admin-compact:has(.hub-fit) .ops-main{display:flex;flex-direction:column;height:calc(100dvh - 60px);padding-top:16px;padding-bottom:16px;overflow:hidden}
+body.admin-compact:has(.hub-fit) .ops-main>*{flex:none}
+.admin-compact .ops-main>.panel.hub-fit{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.admin-compact .hub-fit .table-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+.admin-compact .hub-fit thead th{position:sticky;top:0;z-index:1}
+
+/* ===== Pearl × Vé (UI-Template 3.6, chốt 17/11/2026) =====
+   Selected = light red fill + dark red text, no red frame. Area tabs are ticket tabs (only the top-left corner cut,
+   the open one is the card colour with a 2px red top line). KPI cards are ticket stubs: the label row is torn off from
+   the figure by a dashed line with two notches; the 3px tone bar goes, the tone stays on the icon. */
+body.admin-compact.operations .ops-sidebar :is(.nav-item.active,.nav-child.active){--bevel-corner:var(--accent-tint);border-color:transparent!important;box-shadow:none!important;color:var(--accent-ink)!important;font-weight:600}
+body.admin-compact.operations .ops-sidebar .nav-item.active .nav-icon{color:var(--accent-ink)}
+body.admin-compact.operations :is(.hub-tabs,.channel-tabs,.account-tabs) a{--bevel-corner:var(--line);border:1px solid var(--line)!important;background-color:var(--surface-2)!important;color:var(--muted);clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%,0 var(--cut))!important;background-origin:border-box!important;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + 1px),transparent calc(var(--cut)*.70710678 + 1.6px))!important}
+body.admin-compact.operations :is(.hub-tabs,.channel-tabs,.account-tabs) a:hover{background-color:var(--surface)!important;color:var(--ink)}
+body.admin-compact.operations :is(.hub-tabs,.channel-tabs,.account-tabs) a:is(.active,[aria-current=page]){--bevel-corner:var(--line);background-color:var(--surface)!important;border-color:var(--line)!important;box-shadow:inset 0 2px 0 var(--accent)!important;color:var(--ink)!important}
+.admin-compact .kpi-card.kpi-card[class]{border-top:1px solid var(--line)}
+.admin-compact .kpi-card .kpi-label{--tear-inset:17px;--tear-hole:var(--bg);position:relative;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed var(--line-strong)}
+.admin-compact .kpi-card .kpi-label::before,.admin-compact .kpi-card .kpi-label::after{content:"";position:absolute;bottom:-8px;width:15px;height:15px;border-radius:50%;box-sizing:border-box;background-color:var(--tear-hole);border:1px solid var(--line);pointer-events:none}
+.admin-compact .kpi-card .kpi-label::before{left:calc(-1 * var(--tear-inset) - 8px)}
+.admin-compact .kpi-card .kpi-label::after{right:calc(-1 * var(--tear-inset) - 8px)}
+.admin-compact thead th{border-bottom:1px dashed var(--line-strong)!important}
+.admin-compact :is(.status-badge,.channel-badge,.badge){font-weight:700}
+.admin-compact .ticket-code{font-size:12.5px;background-color:var(--card)}
+/* Màn rộng (17/11/2026): ở 100% cửa sổ ~1920px — khung admin và form không còn chặn 1800px / 1100px, nội dung lấp đầy. */
+.admin-compact .ops-shell{max-width:none}
+.admin-compact .ops-edit-form{max-width:none}
+/* Ca tại quầy: chênh lệch có nhãn Thừa / Thiếu / Khớp két, ghi chú của nhân viên là một khối đọc được. */
+.admin-compact .shift-diff{min-width:170px}
+.admin-compact .shift-diff-label{display:block;font-size:12px;font-weight:600}
+.admin-compact .shift-diff-amount{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.admin-compact :is(.shift-diff-label,.shift-diff-amount).tone-warn{color:var(--warn-fg)}
+.admin-compact :is(.shift-diff-label,.shift-diff-amount).tone-bad{color:var(--bad-fg)}
+.admin-compact :is(.shift-diff-label,.shift-diff-amount).tone-ok{color:var(--ok-fg)}
+.admin-compact .shift-note{max-width:260px;margin:6px 0 0;padding:4px 8px;border-left:2px solid var(--line-strong);background-color:var(--surface-2);font-size:13px;line-height:1.45;color:var(--ink);white-space:normal}
+.admin-compact .shift-note span{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+/* Nội dung (17/11/2026): tabs by place on the site, poster thumbnail per row. */
+.admin-compact .content-tabs .tab-count{margin-left:8px;font-size:12px;font-weight:600;opacity:.75}
+.admin-compact .record-thumb.is-poster{width:40px;height:60px;object-fit:cover;border:1px solid var(--line);margin-left:10px}
+.admin-compact .record-thumb.is-empty{border-style:dashed;background-color:var(--surface)}
+
+/* Lỗi ID001 (ASM SOF309): .table-wrap dùng clip-path vát góc nên cắt luôn menu "..." (position:fixed) khi bảng chỉ có 1-2 dòng; bỏ clip-path trong lúc menu đang mở. */
+.admin-compact .table-wrap:has(.row-menu[open]){clip-path:none !important}

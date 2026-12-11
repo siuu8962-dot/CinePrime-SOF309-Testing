@@ -1,0 +1,10 @@
+extends layout
+block content
+  .container.section
+    .panel.error-panel
+      h1 Chưa thể hoàn tất thao tác
+      p= message
+      p.muted Kiểm tra thông tin, tải lại trang và thử lại. Các thao tác đặt vé luôn theo trạng thái tại server.
+      .actions
+        a.button(href="/account") Đến tài khoản
+        a.button.secondary(href="/") Về trang chủ

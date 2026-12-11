@@ -1,0 +1,50 @@
+extends layout
+include mixins
+block head
+  script(src="/js/seat-3d.js" defer)
+block content
+  .container.section
+    +bookingSteps(2)
+    .booking-grid
+      .panel
+        h1 Chọn chỗ ngồi
+        p.muted Ghế được giữ 5 phút sau khi bấm Tiếp tục. Tối đa 8 ghế. Ghế đôi chọn cả cặp, giá hiển thị theo hai chỗ.
+        .screen MÀN HÌNH
+        #seat-map.seat-map(data-showtime=show.id data-room=show.cinemaName + ' · ' + show.roomName aria-label="Sơ đồ ghế")
+          p Đang tải sơ đồ ghế…
+        p.legend-title Loại ghế
+        .legend
+          span Standard · Ghế thường
+          span.vip VIP
+          span.couple Couple · Ghế đôi
+        p.legend-title Trạng thái ghế
+        .legend
+          span Còn trống
+          span.selected Đang chọn
+          span.sold Đã bán
+          span.held Đang giữ
+          span.maintenance Bảo trì
+        p#seat-status(role="status" aria-live="polite")
+      aside.panel.summary
+        .summary-head
+          img.summary-poster(src=show.poster alt=show.movieTitle)
+          div
+            h2= show.movieTitle
+            p #{show.cinemaName} · #{show.roomName}
+            p= show.when
+            p.muted #{show.format} · #{show.language}
+            if show.memberTier != ''
+              p.member-flag Suất dành riêng cho hội viên hạng #{show.memberTier} trở lên.
+            if show.saleOpens != ''
+              p.member-flag Mở bán công khai #{show.saleOpens}. Hội viên Kim Cương/VIP được đặt sớm.
+        .line
+          span Ghế đã chọn
+          strong#selected-seats Chưa chọn
+        .total
+          span Tạm tính
+          strong#seat-total 0 đ
+        .seat3d-actions
+          button#seat-view-3d.button.secondary(type="button" disabled) Xem góc nhìn từ ghế
+          button#room-view-3d.button.secondary(type="button" disabled) Xem phòng 3D
+        button#hold-seats.button.full(type="button" disabled) Tiếp tục
+        a.back(href="/showtimes") ← Chọn suất khác

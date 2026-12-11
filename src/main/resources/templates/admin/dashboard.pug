@@ -1,0 +1,276 @@
+extends layout
+mixin kpiIcon(kind)
+  span.kpi-icon(aria-hidden="true")
+    svg(viewBox="0 0 24 24" width="18" height="18" focusable="false")
+      if kind == "revenue"
+        path(d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6")
+      else if kind == "in"
+        path(d="M12 4v13M6 11l6 6 6-6M5 20h14")
+      else if kind == "out"
+        path(d="M12 20V7M6 13l6-6 6 6M5 4h14")
+      else
+        path(d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z")
+        path(d="M14 7v10")
+block admin
+  .dash-head
+    div
+      h1 Tổng quan kinh doanh
+      p.muted
+        strong #{range} · #{cinemaLabel}
+        |  · Mốc chốt #{cutoff} · bản chụp giữ 15 phút
+    form.dash-filters(method="get")
+      label
+        span.sr-only Kỳ báo cáo
+        select(name="period" aria-label="Kỳ báo cáo")
+          option(value="day" selected=period == 'day') Ngày
+          option(value="week" selected=period == 'week') Tuần
+          option(value="month" selected=period == 'month') Tháng
+          option(value="year" selected=period == 'year') Năm
+      label
+        span.sr-only Ngày đại diện
+        input(type="date" name="date" value=reportDate required aria-label="Ngày đại diện")
+      label
+        span.sr-only Phạm vi rạp
+        select(name="cinemaId" aria-label="Phạm vi rạp")
+          option(value="") Tất cả rạp
+          each c in adminCinemas
+            option(value=c.id selected=cinemaId == c.id.toString())= c.name
+      button.button(type="submit") Làm mới báo cáo
+      a.button.secondary(href='/admin/revenue/' + reportId + '.csv' title="Xuất doanh thu (CSV)") ↓ Xuất CSV
+  .kpi-grid.dash-kpis
+    article.kpi-card.tone-info
+      .kpi-label
+        +kpiIcon("revenue")
+        span Doanh thu thuần
+      strong(class=revenueValue == 0 ? "zero" : "")= revenue
+      span.kpi-change= revenueChange
+      svg.split-bar(viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label='Online ' + cashflow.onlineShare + '%, tại quầy ' + cashflow.cashShare + '%')
+        rect.track(width="100" height="6")
+        rect.online(width=cashflow.onlineShare height="6")
+        rect.counter(x=cashflow.onlineShare width=cashflow.cashShare height="6")
+      small Online #{onlineRevenue} · Quầy #{counterRevenue}
+      small Bán #{grossSales} · Hủy −#{refundTotal}
+    article.kpi-card.flow-in(class=cashflow.matched ? 'tone-ok' : 'tone-bad')
+      .kpi-label
+        +kpiIcon("in")
+        span Dòng tiền thuần
+      strong(class=cashflow.netValue == 0 ? "zero" : "")= cashflow.net
+      span.kpi-change(class=cashflow.matched ? 'check-ok' : 'check-bad')= cashflow.matched ? '✓ Khớp đơn ↔ giao dịch' : '✗ Lệch ' + cashflow.gap + ' — cần kiểm tra'
+      small Vào #{cashflow.in} · Ra −#{cashflow.refund}
+      small Chờ đối soát #{cashflow.held} · không tính
+    article.kpi-card.tone-special
+      .kpi-label
+        +kpiIcon("ticket")
+        span Vé · Đơn bán ròng
+      strong(class=ticketCount == 0 ? "zero" : "")= ticketCount + " vé · " + orderCount + " đơn"
+      span.kpi-change= ticketChange
+      small Online #{onlineOrders} đơn · Quầy #{counterOrders} đơn
+      small Bán #{soldTickets} vé · Hủy #{voidTickets} vé
+    article.kpi-card.tone-warn
+      .kpi-label
+        +kpiIcon("out")
+        span Soát vé · theo ngày suất
+      strong(class=admission.issued == 0 ? "zero" : "")= admission.used + " / " + admission.issued + " vào"
+      span.kpi-change Tỉ lệ vào #{admission.rate}
+      svg.split-bar(viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label='Đã vào ' + admission.percent + '%')
+        rect.track(width="100" height="6")
+        rect.online(width=admission.percent height="6")
+      small Chưa vào #{admission.waiting} · Không đến #{admission.noShow} · Hủy #{admission.voided}
+  .dash-board
+    .dash-lane.dash-main
+      section#revenue-overview.panel.chart-panel
+        .panel-heading
+          h2 Dòng tiền trong kỳ
+          .chart-legend
+            span.online Online
+            span.counter Tại quầy
+            span.badge= period == 'day' ? 'Theo giờ' : period == 'year' ? 'Theo tháng' : 'Theo ngày'
+        .flow-layout
+          div
+            if !hasActivity
+              .empty.chart-empty Không phát sinh doanh thu trong phần kỳ đã chốt · 0 đ.
+            else
+              .chart-scroll
+                svg.revenue-chart(viewBox='0 0 ' + chartWidth + ' 220' role="img" aria-labelledby="revenue-chart-title")
+                  title#revenue-chart-title Doanh thu #{range}, tách online và tại quầy. Bảng giá trị chính xác ở ngay dưới biểu đồ.
+                  line(x1="5" y1="170" x2=chartWidth y2="170" class="chart-axis")
+                  each point in chart
+                    g(tabindex="0" aria-label=point.label + ': ' + point.amount + ' (online ' + point.onlineAmount + ', quầy ' + point.counterAmount + ')')
+                      title #{point.label}: #{point.amount} · Online #{point.onlineAmount} · Quầy #{point.counterAmount}
+                      if point.height > 0 && !point.future
+                        rect(x=point.x y=point.y width="18" height=point.height rx="3" class="chart-bar")
+                        if point.counterHeight > 0
+                          rect(x=point.x y=point.counterY width="18" height=point.counterHeight rx="3" class="chart-bar-counter")
+                      else if !point.future
+                        circle(cx=point.labelX cy="170" r="2" class="chart-zero")
+                      text(x=point.labelX y=point.labelY text-anchor="middle" class=point.future ? 'chart-future' : '')= point.label
+            details.chart-data.disclosure(data-report-widget="chart" data-report-id=reportId)
+              summary
+                span Xem bảng số liệu
+              .table-wrap
+                table
+                  thead
+                    tr
+                      th Khoảng thời gian
+                      th Tổng (VND)
+                      th Online
+                      th Tại quầy
+                  tbody(data-widget-rows)
+                    each point in chartPage.rows
+                      tr
+                        td= point.label
+                        td= point.amount
+                        td= point.onlineAmount
+                        td= point.counterAmount
+              +widgetPager(chartPage)
+          dl.flow-table(aria-label="Bảng dòng tiền")
+            div.in
+              dt
+                span Thu online · MoMo
+                small #{cashflow.onlineCount} đơn đã thanh toán
+              dd + #{cashflow.onlineIn}
+            div.in
+              dt
+                span Thu tiền mặt tại quầy
+                small #{cashflow.cashCount} lần thu
+              dd + #{cashflow.cashIn}
+            div.out
+              dt
+                span Hoàn tiền mặt (hủy tại quầy)
+                small #{cashflow.refundCount} đơn
+              dd − #{cashflow.refund}
+            div.net
+              dt
+                span Dòng tiền thuần
+                small Tiền mặt thuần #{cashflow.cashNet}
+              dd= cashflow.net
+            div(class=cashflow.matched ? 'check ok' : 'check bad')
+              dt
+                span= cashflow.matched ? '✓ Khớp doanh thu thuần' : '✗ Lệch so với doanh thu'
+                small Theo đơn #{revenue} · theo giao dịch #{cashflow.ledger}
+              dd= cashflow.matched ? '0 đ' : cashflow.gap
+            div.held
+              dt
+                span Chờ đối soát
+                small #{cashflow.heldCount} giao dịch về muộn · không tính vào trên
+              dd= cashflow.held
+            details.disclosure.flow-help
+              summary
+                span.disclosure-icon(aria-hidden="true") i
+                span Cách tính
+              p Doanh thu thuần = đơn bán (vé + bắp nước − giảm giá) theo lúc thanh toán − đơn quầy hủy theo lúc hủy. Kỳ đã chốt không bị đổi khi đơn hủy ở kỳ sau. Tiền mặt tính theo lúc thu và lúc hoàn; dòng kiểm tra tính lại từ bảng giao dịch và phải bằng doanh thu đến từng đồng. Đơn miễn phí tính vé và đơn, 0 đ. So sánh với #{comparisonRange}. Mã báo cáo #{reportId}.
+      .dash-pair
+        section#new-orders.panel
+          .panel-heading
+            h2 Đơn mới hôm nay
+            span.badge(data-op-count="latest")= operations.newCount
+          +operationWidget('latest', operations.pages.latest, '/admin/orders?cinemaId=' + cinemaId)
+        section#next-shows.panel
+          .panel-heading
+            h2 Suất đang / sắp nhận khách
+            span.badge(data-op-count="upcoming")= operations.pages.upcoming.total
+          +operationWidget('upcoming', operations.pages.upcoming, '/admin/schedule?cinemaId=' + cinemaId)
+      section.panel(data-report-widget="occupancy" data-report-id=reportId)
+        .panel-heading
+          h2 Lấp đầy theo ngày suất chiếu
+        p.muted Vé chưa vào + đã vào / ghế hoạt động. Theo ngày suất, không theo ngày thanh toán. Cột Đã vào khớp số liệu màn Soát vé của nhân viên.
+        .table-wrap
+          table.management-table
+            thead
+              tr
+                th Phim / Rạp / Phòng
+                th Suất
+                th Vé / Ghế
+                th Đã vào / Vé
+            tbody(data-widget-rows)
+              each s in occupancyPage.rows
+                tr
+                  td(data-label="Phim / Rạp / Phòng")
+                    strong= s.movieTitle
+                    small #{s.cinemaName} · #{s.roomName}
+                  td(data-label="Suất")= s.when
+                  td(data-label="Vé / Ghế")= s.occupancy
+                  td(data-label="Đã vào / Vé")= s.admitted
+        if occupancyPage.rows.size() == 0
+          .empty Không có suất phù hợp.
+        +widgetPager(occupancyPage)
+    .dash-lane.dash-side
+      section#counter-shifts.panel
+        .panel-heading
+          h2 Quầy vé · ca đang mở
+          span.badge(data-op-count="shifts")= operations.shiftCount
+        .drawer-total
+          small Tổng tiền mặt dự kiến trong két
+          strong(data-op-amount="shifts")= operations.drawerAmount
+          span.live-indicator Trực tiếp · 30 giây
+        +operationWidget('shifts', operations.pages.shifts, '/admin/shifts')
+      section#shift-reconciliation.panel
+        .panel-heading
+          h2 Đối soát ca quầy trong kỳ
+          span(class=shifts.balanced ? 'check-badge ok' : 'check-badge bad')= shifts.balanced ? 'Khớp két' : shifts.mismatched + ' ca lệch'
+        if shifts.count == 0
+          .empty Không có ca mở trong kỳ.
+        else
+          dl.flow-table.shift-table(aria-label="Đối soát ca quầy")
+            div
+              dt
+                span #{shifts.count} ca · #{shifts.closed} đã đóng · #{shifts.open} đang mở
+                small #{shifts.orders} đơn · #{shifts.tickets} vé · #{shifts.cancelled} đơn hủy
+            div.in
+              dt
+                span Thu trong ca (đã trừ hoàn)
+                small Tiền đầu ca #{shifts.opening} · đã hoàn #{shifts.refunded}
+              dd + #{shifts.cashIn}
+            div.net
+              dt
+                span Tiền dự kiến trong két
+                small Cùng công thức phiếu tổng kết ca
+              dd= shifts.expected
+            div
+              dt
+                span Ca đã đóng: đếm / dự kiến
+                small Thừa #{shifts.surplus} · Thiếu #{shifts.shortage}
+              dd #{shifts.counted} / #{shifts.closedExpected}
+            div(class=shifts.differenceValue == 0 ? 'check ok' : 'check bad')
+              dt
+                span Chênh lệch ròng
+                small= shifts.broken > 0 ? shifts.broken + ' ca có số chốt khác giao dịch' : 'Số chốt khớp giao dịch'
+              dd= shifts.difference
+          each a in shifts.attention
+            .ranking-row.attention
+              strong= a.label
+              span= a.detail
+        a.more(href='/admin/shifts?cinemaId=' + cinemaId + '&date=' + shifts.day) Xem chi tiết từng ca →
+      section#admin-operations.panel(data-cinema=cinemaId)
+        .panel-heading
+          h2 Việc cần theo dõi
+          span.live-indicator Vận hành hiện tại
+        details.operation-section(open=operations.reconciliationCount > 0)
+          summary
+            span Cần đối soát
+            strong(data-op-count="reconciliation")= operations.reconciliationCount
+            span(data-op-amount="reconciliation")= operations.reconciliationAmount
+          +operationWidget('reconciliation', operations.pages.reconciliation)
+        details.operation-section
+          summary
+            span Lần thanh toán lỗi trong 24 giờ
+            strong(data-op-count="failures")= operations.failedCount
+          +operationWidget('failures', operations.pages.failures)
+        a.more(href='/admin/orders?paymentState=RECONCILIATION&cinemaId=' + cinemaId) Xem các đơn cần đối soát →
+      section.panel(data-report-widget="topMovies" data-report-id=reportId)
+        .panel-heading
+          h2 Giá trị đơn theo phim
+        p.muted Gồm combo và giảm giá theo đơn; không phải doanh thu vé riêng.
+        div(data-widget-rows)
+          each movie in topMoviesPage.rows
+            .ranking-row
+              strong= movie.title
+              span= movie.amount
+          if topMoviesPage.rows.size() == 0
+            .empty Chưa có đơn đã thanh toán trong kỳ.
+        +widgetPager(topMoviesPage)
+  .catalog-context
+    strong Danh mục hiện tại · Toàn hệ thống
+    span #{customerCount} khách hàng
+    span #{nowCount} phim đang chiếu
+    span #{comingCount} phim sắp chiếu

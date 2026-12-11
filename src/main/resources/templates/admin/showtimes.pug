@@ -1,0 +1,93 @@
+extends layout
+block head
+  link(rel="stylesheet" href="/css/showtime-hub.css?v=20261116d")
+  script(src="/js/showtime-hub.js?v=20261116c" defer)
+block admin
+  - var keep = '/admin/manage/showtimes?cinemaId=' + cinemaId + '&roomId=' + roomId + '&movieId=' + movieId + '&state=' + state + '&q=' + q + '&date='
+  h1.visually-hidden Quản lý suất chiếu
+  form.hub-context.hub-list(method="get" action="/admin/manage/showtimes")
+    select(name="cinemaId" aria-label="Rạp" data-autosubmit="true")
+      each c in adminCinemas
+        option(value=c.id selected=cinemaId == c.id.toString())= c.name
+    .hub-day(role="group" aria-label="Ngày chiếu")
+      a.button.secondary.hub-step(href=keep + prevDay aria-label="Ngày trước (phím ←)" title="Ngày trước · phím ←" data-hotkey="ArrowLeft") ←
+      label.hub-date
+        span.num= dayLabel
+        input(type="date" name="date" value=day required aria-label="Chọn ngày chiếu" data-autosubmit="true")
+      a.button.secondary.hub-step(href=keep + nextDay aria-label="Ngày sau (phím →)" title="Ngày sau · phím →" data-hotkey="ArrowRight") →
+      a.button.secondary(href=keep + todayDay title="Phím T" data-hotkey="t") Hôm nay
+    .hub-filters(role="group" aria-label="Lọc suất chiếu")
+      select(name="movieId" aria-label="Phim" data-autosubmit="true")
+        option(value="") Tất cả phim
+        each m in filterMovies
+          option(value=m.id selected=movieId == m.id.toString())= m.name
+      select(name="roomId" aria-label="Phòng" data-autosubmit="true")
+        option(value="") Tất cả phòng
+        each r in adminRooms
+          option(value=r.id selected=roomId == r.id.toString())= r.name
+      select(name="state" aria-label="Trạng thái" data-autosubmit="true")
+        option(value="") Mở bán và nháp
+        option(value="OPEN" selected=state == 'OPEN') Mở bán
+        option(value="DRAFT" selected=state == 'DRAFT') Nháp
+        option(value="CANCELLED" selected=state == 'CANCELLED') Đã huỷ
+      input.hub-search(name="q" value=q placeholder="Tìm phim hoặc phòng" aria-label="Tìm phim hoặc phòng")
+      button.visually-hidden(type="submit" tabindex="-1") Lọc
+    a.button.primary.hub-add(href='/admin/showtimes/new?cinemaId=' + cinemaId + '&date=' + day + '&roomId=' + roomId + '&movieId=' + movieId + '&add=1' data-hotkey="n" title="Phím N")
+      | + Thêm suất
+      kbd N
+  section.panel.st-list(data-bulk="true")
+    .st-bulk(hidden)
+      strong.st-count Đã chọn 0 suất
+      span.st-detail
+      span.hub-grow
+      button.button.st-open(type="button") Mở bán suất nháp
+      button.button.secondary.st-cancel(type="button") Huỷ suất đã chọn
+      button.button.secondary.st-clear(type="button") Bỏ chọn
+    p.st-message(role="status" aria-live="polite" hidden)
+    .table-wrap.st-scroll(data-fit="86")
+      table.management-table.st-table
+        thead
+          tr
+            th.st-check
+              input.st-all(type="checkbox" aria-label="Chọn mọi suất thao tác được trong ngày")
+            th Giờ chiếu
+            th Phim
+            th Định dạng · Ngôn ngữ
+            th Đã bán
+            th.num-col Phụ thu
+            th Trạng thái
+            th Thao tác
+        tbody
+          each s in rows
+            if s.group
+              tr.st-group
+                td(colspan="8")
+                  strong= s.room
+                  small= s.meta
+            else
+              tr(class=s.selectable ? '' : 'st-fixed')
+                td.st-check
+                  if s.selectable
+                    input.st-pick(type="checkbox" value=s.id data-token=s.token data-draft=s.draft ? 'true' : 'false' aria-label='Chọn suất ' + s.title + ' ' + s.when)
+                  else
+                    input(type="checkbox" disabled title=s.why aria-label=s.why)
+                td.num.st-when= s.when
+                td
+                  span.st-film(class=s.film)= s.title
+                td= s.kind
+                td.num
+                  span.meter(aria-hidden="true")
+                    i(class=s.film data-width=s.fill)
+                  | #{s.sold}
+                td.num.num-col= s.surcharge
+                td
+                  span.status-badge(class='tone-' + s.tone)= s.status
+                td.actions-cell
+                  .row-actions
+                    a.action-btn.primary(href='/admin/manage/showtimes/edit?id=' + s.id + '&returnTo=' + returnEncoded data-show-edit=s.id data-cinema=cinemaId data-date=s.date) Sửa
+    if rows.size() == 0
+      .empty Không có suất nào khớp bộ lọc trong ngày này. Bấm + Thêm suất chiếu để xếp lịch.
+    p.st-total
+      | #{total} suất trong ngày
+      if hasMore
+        |  · đang hiện #{rows.size()} dòng đầu, lọc thêm để thu hẹp

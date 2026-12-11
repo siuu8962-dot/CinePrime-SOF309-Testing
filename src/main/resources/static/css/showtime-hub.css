@@ -1,0 +1,163 @@
+/* Lịch chiếu — "Theo ngày" and "Danh sách" (UI-Template.md §3.4, "Thẻ màu nhạt"). Desktop only, ≥1366×768.
+   Compact layout (chốt 14/11/2026): the screens are sidebar sub-items, so the page has no heading or tab strip; one context bar,
+   then one card that fits the viewport. The fill of a show is its film colour (.film-N, cineprime-theme.css); state is read from the border (liền = mở bán, đứt = nháp, xám = đã chiếu). */
+.admin-compact .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+body.admin-compact:has(.hub-context) .ops-main{padding-top:16px;padding-bottom:16px}
+.admin-compact kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card-head);font:600 11px var(--mono);color:var(--ink-2);text-align:center}
+.admin-compact .button.primary kbd{margin-left:8px;border-color:rgba(20,23,28,.25);background:rgba(255,255,255,.45);color:var(--ink)}
+.admin-compact .num{font-variant-numeric:tabular-nums}
+
+/* One context bar: cinema · day · film · room · status · (search) … + Thêm suất chiếu */
+.admin-compact .hub-context{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px 12px;background-color:var(--card);border:1px solid var(--line);border-radius:0}
+.admin-compact .hub-context select,.admin-compact .hub-context input:not([type=date]){min-height:36px;width:auto;min-width:0;max-width:160px;padding:0 8px;text-overflow:ellipsis;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);font:inherit;font-size:14px;color:var(--ink)}
+.admin-compact .hub-context .hub-search{width:170px}
+.admin-compact .hub-sep{align-self:stretch;width:1px;background-color:var(--line);margin:2px 0}
+.admin-compact .hub-grow{flex:1 1 0}
+.admin-compact .hub-day{display:flex;align-items:center;gap:6px}
+.admin-compact .hub-context .button{min-height:36px;padding:0 10px;text-decoration:none;white-space:nowrap}
+.admin-compact .button.secondary{background-color:var(--card);border-color:var(--line-strong);color:var(--ink)}
+.admin-compact .button.secondary:hover{background-color:var(--canvas)}
+.admin-compact .hub-date{position:relative;display:flex;align-items:center;justify-content:center;min-width:140px;min-height:36px;margin:0;padding:0 10px;border:1px solid var(--line-strong);border-radius:0;background-color:var(--card);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.admin-compact .hub-date input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.admin-compact .hub-date:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+
+/* Theo ngày: one card = figures + legend, the time axis, a one-line attention footer */
+.admin-compact .tl{display:flex;flex-direction:column;padding:12px 16px;margin:0}
+.admin-compact .tl-head{display:flex;align-items:center;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.admin-compact .hub-stats{display:flex;gap:8px;flex:1;margin:0;padding:0;list-style:none;flex-wrap:wrap}
+.admin-compact .hub-stats li{display:flex;align-items:baseline;gap:6px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-left:3px solid var(--info-bar);border-radius:0;font-size:12px;color:var(--muted)}
+.admin-compact .hub-stats strong{font-size:18px;font-weight:700;color:var(--ink)}
+.admin-compact .hub-stats .tone-ok{border-left-color:var(--ok-bar)}
+.admin-compact .hub-stats .tone-off{border-left-color:var(--off-bar)}
+.admin-compact .hub-stats .tone-warn{border-left-color:var(--warn-bar)}
+.admin-compact .hub-stats a{font-weight:600}
+.admin-compact .tl-legend{display:flex;gap:12px;margin:0;padding:0;list-style:none;font-size:12px;color:var(--ink-2)}
+.admin-compact .tl-legend li{display:flex;align-items:center;gap:5px}
+.admin-compact .sw{display:inline-block;width:14px;height:10px;border-radius:0;box-sizing:border-box}
+.admin-compact .sw.open{background-color:var(--surface);border:1px solid var(--ink-2)}
+.admin-compact .sw.past{background-color:var(--surface-2);border:1px solid var(--line)}
+.admin-compact .sw.fill{background-color:var(--btn-dark)}
+.admin-compact .sw.draft{background-color:var(--surface);border:1px dashed var(--ink-2)}
+.admin-compact .sw.clean{background-color:var(--line-soft)}
+.admin-compact .sw.now{width:2px;height:14px;background-color:var(--accent);color:var(--accent-on)}
+.admin-compact .tl-grid{position:relative;overflow-y:auto;overscroll-behavior:contain}
+.admin-compact .tl-scale,.admin-compact .tl-row{display:grid;grid-template-columns:136px minmax(0,1fr)}
+.admin-compact .tl-scale{position:sticky;top:0;z-index:5;background-color:var(--card)}
+.admin-compact .tl-ruler{position:relative;height:20px}
+.admin-compact .tl-hour{position:absolute;top:1px;transform:translateX(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.admin-compact .tl-hour:first-child{transform:none}
+.admin-compact .tl-row{min-height:48px;border-bottom:1px solid var(--line-soft)}
+.admin-compact .tl-row.inactive{opacity:.7}
+.admin-compact .tl-room{display:flex;flex-direction:column;justify-content:center;gap:1px;padding-right:10px}
+.admin-compact .tl-room strong{font-size:14px;font-weight:600}
+.admin-compact .tl-room small{font-size:11px;color:var(--muted)}
+.admin-compact .tl-track{position:relative;min-height:48px;cursor:copy}
+.admin-compact .tl-row.inactive .tl-track{cursor:default}
+.admin-compact .tl-track:hover{background-color:var(--card-head)}
+.admin-compact .tl-line{position:absolute;top:0;bottom:0;width:1px;background-color:var(--line-soft);pointer-events:none}
+.admin-compact .tl-bar{position:absolute;top:6px;height:36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:2px 6px;overflow:hidden;border:1px solid var(--info-line);border-radius:0;background-color:var(--info-bg);color:var(--info-fg);font-size:12px;line-height:1.2;text-decoration:none;cursor:pointer;z-index:2}
+.admin-compact .tl-bar strong{font-weight:700}
+.admin-compact .tl-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.admin-compact .tl-bar:hover{border-color:var(--brand)}
+.admin-compact .tl-bar.draft{background-color:var(--off-bg);border:1px dashed var(--faint);color:var(--off-fg)}
+.admin-compact .tl-bar.cancelled{background-color:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-fg);text-decoration:line-through}
+.admin-compact .tl-bar.live{border:2px solid var(--brand);padding:1px 5px}
+.admin-compact .tl-bar.past:not(.live){opacity:.65}
+.admin-compact .tl-fill{position:absolute;left:0;bottom:0;height:3px;background-color:var(--btn-dark)}
+.admin-compact .tl-tail{position:absolute;top:6px;height:36px;background-color:var(--line-soft);border-radius:0;pointer-events:none}
+.admin-compact .tl-gap{position:absolute;top:6px;height:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px dashed var(--brand-line);border-radius:0;background-color:var(--card);font-size:12px;font-weight:600;color:var(--brand);text-decoration:none;opacity:0;z-index:1}
+.admin-compact .tl-track:hover .tl-gap,.admin-compact .tl-gap:focus-visible{opacity:1}
+.admin-compact .tl-gap:hover{border-style:solid;background-color:var(--brand-soft)}
+.admin-compact .tl-empty{position:absolute;inset:0;display:flex;align-items:center;padding-left:12px;font-size:13px;color:var(--muted);text-decoration:none}
+.admin-compact a.tl-empty:hover{color:var(--brand)}
+.admin-compact .tl-foot{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);font-size:13px;color:var(--ink-2)}
+.admin-compact .tl-foot .grow{flex:1}
+.admin-compact .tl-note{display:inline-flex;align-items:center;gap:8px}
+.admin-compact .tl-note a{font-weight:600}
+
+/* Danh sách: bulk bar, a table that scrolls inside the card under a sticky head, room group rows, sales meter */
+.admin-compact .st-list{padding:0;margin:0;overflow:hidden}
+.admin-compact .st-list .table-wrap{border:0;border-radius:0}
+/* admin-sheet.css (loaded last) sets .table-wrap{overflow:hidden}; this list must scroll inside its box, so the rule needs more weight. */
+.admin-compact .st-list .table-wrap.st-scroll{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.admin-compact .st-scroll thead th{position:sticky;top:0;z-index:2;background-color:var(--card-head)}
+.admin-compact .st-table td{padding-top:6px;padding-bottom:6px}
+.admin-compact .st-bulk{display:flex;align-items:center;gap:10px;padding:8px 16px;background-color:var(--brand-soft);border-bottom:1px solid var(--brand-line)}
+.admin-compact .st-bulk[hidden]{display:none}
+.admin-compact .st-count{font-size:14px;color:var(--brand)}
+.admin-compact .st-detail{font-size:12px;color:var(--ink-2)}
+.admin-compact .st-cancel{color:var(--bad-fg)!important;border-color:var(--bad-line)!important}
+.admin-compact .st-message{margin:0;padding:8px 16px;background-color:var(--info-bg);color:var(--info-fg);font-size:13px}
+.admin-compact .st-message.bad{background-color:var(--bad-bg);color:var(--bad-fg)}
+.admin-compact .st-table th.st-check,.admin-compact .st-table td.st-check{width:36px}
+.admin-compact .st-table input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--brand);vertical-align:middle}
+.admin-compact .st-group td{background-color:var(--card-head);font-size:13px}
+.admin-compact .st-group strong{margin-right:10px}
+.admin-compact .st-group small{font-size:12px;color:var(--muted)}
+.admin-compact .st-table tr.st-on td{background-color:var(--brand-soft)}
+.admin-compact .st-table tr.st-fixed td{color:var(--ink-2)}
+.admin-compact .st-when{font-weight:600;white-space:nowrap}
+.admin-compact .num-col{text-align:right}
+.admin-compact .meter{display:inline-block;width:64px;height:6px;margin-right:8px;border-radius:0;background-color:var(--line-soft);vertical-align:middle;overflow:hidden}
+.admin-compact .meter i{display:block;height:6px;background-color:var(--btn-dark)}
+.admin-compact .st-total{margin:0;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.admin-compact .st-list .empty{padding:16px}
+.admin-compact .st-note{margin:0;padding:0 16px 10px;font-size:12px;color:var(--muted)}
+
+/* ===== Cinema Pearl chamfer (UI-Template.md 3.5) — start ===== */
+/* Top-left + bottom-right 45° cut. Diagonal edges are hard-stop gradients (geometry, not decoration).
+   Elements listed here must set their fill with background-color, never the background shorthand.
+   Never list a box that holds a dropdown, dialog or anything that must overflow it. */
+:is(.admin-compact kbd,.admin-compact .tl-bar){--cut:var(--cut-xs)}
+:is(.admin-compact .hub-date){--cut:var(--cut-sm)}
+:is(.admin-compact .hub-context){--cut:var(--cut-md)}
+:is(.admin-compact kbd,.admin-compact .tl-bar,.admin-compact .hub-date,.admin-compact .hub-context){border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+:is(.admin-compact .hub-date,.admin-compact .hub-context){--bevel-corner:var(--line-strong);--bevel-cap:1px;background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px))}
+:is(.admin-compact kbd,.admin-compact .tl-bar,.admin-compact .hub-date,.admin-compact .hub-context):focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--focus-ring)}
+/* ===== Cinema Pearl chamfer — end ===== */
+
+/* ===== Film colour (UI-Template.md 3.5 "Lịch chiếu — màu theo phim") — start ===== */
+.admin-compact .tl-films{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:12px;color:var(--ink-2)}
+.admin-compact .tl-films>strong{margin-right:4px;font-weight:600}
+.admin-compact :is(.tl-film,.st-film){--cut:var(--cut-xs);display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border:1px solid var(--tone-line);border-left:3px solid var(--tone-bar);background-color:var(--tone-bg);color:var(--ink);text-decoration:none;white-space:nowrap;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.admin-compact .tl-film:hover{border-color:var(--tone-bar)}
+.admin-compact .tl-film.active{border-color:var(--tone-bar);box-shadow:inset 0 0 0 1px var(--tone-bar);font-weight:700}
+.admin-compact .st-film{border-left-width:4px;font-weight:600}
+.admin-compact .meter i[class*="film-"]{background-color:var(--tone-bar)}
+.admin-compact .tl-bar{--bevel-corner:var(--tone-bar);--bevel-cap:2.5px;border:1px solid var(--tone-line);border-left:3px solid var(--tone-bar);background-color:var(--tone-bg);background-origin:border-box;background-image:linear-gradient(135deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px)),linear-gradient(-45deg,var(--bevel-corner) 0,var(--bevel-corner) calc(var(--cut)*.70710678 + var(--bevel-cap)),transparent calc(var(--cut)*.70710678 + var(--bevel-cap) + .6px));color:var(--ink-2)}
+.admin-compact .tl-bar strong{font:500 11.5px var(--font-mono);color:var(--ink)}
+.admin-compact .tl-bar span{color:var(--ink-2)}
+.admin-compact .tl-bar:hover{border-color:var(--tone-bar)}
+.admin-compact .tl-bar.draft{border-style:dashed solid dashed solid;border-color:var(--muted);border-left-color:var(--tone-bar);background-color:var(--tone-bg);color:var(--ink-2)}
+.admin-compact .tl-bar.live{border:2px solid var(--ink);border-left:3px solid var(--tone-bar)}
+.admin-compact .tl-bar.past:not(.live){--bevel-corner:var(--line-strong);border-color:var(--line);border-left-color:var(--line-strong);background-color:var(--surface-2);opacity:1}
+.admin-compact .tl-bar.past:not(.live) :is(strong,span){color:var(--muted)}
+.admin-compact .tl-bar.cancelled{--bevel-corner:var(--bad-bar);border-color:var(--bad-line);border-left-color:var(--bad-bar);background-color:var(--bad-bg);color:var(--bad-fg)}
+.admin-compact .tl-fill{background-color:var(--tone-bar)}
+.admin-compact .tl-bar.past:not(.live) .tl-fill{background-color:var(--faint)}
+/* ===== Film colour — end ===== */
+
+/* Quản lý suất chiếu context bar (16/11/2026): a grid, so nothing is ever left alone on a second line.
+   Wide windows: one row. Narrower: row 1 = cinema · day · + Thêm suất, row 2 = the filters spread across the bar. */
+.admin-compact .hub-context.hub-list{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:8px 10px}
+.admin-compact .hub-list .hub-filters{display:flex;align-items:center;gap:8px;min-width:0;padding-left:10px;border-left:1px solid var(--line)}
+.admin-compact .hub-list .hub-filters select{flex:1 1 0;min-width:96px;max-width:200px}
+.admin-compact .hub-list .hub-filters .hub-search{flex:1.4 1 0;width:auto;min-width:120px;max-width:none}
+.admin-compact .hub-list .hub-add{justify-self:end}
+@media (max-width:1599.98px){
+  .admin-compact .hub-context.hub-list{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"cinema day add" "filters filters filters"}
+  .admin-compact .hub-list>select{grid-area:cinema}
+  .admin-compact .hub-list>.hub-day{grid-area:day}
+  .admin-compact .hub-list>.hub-add{grid-area:add}
+  .admin-compact .hub-list .hub-filters{grid-area:filters;padding:8px 0 0;border-left:0;border-top:1px solid var(--line-soft)}
+  .admin-compact .hub-list .hub-filters select{max-width:none}
+}
+
+/* Lịch trong ngày, current time (16/11/2026): a pointer under the last room with the live HH:MM, sticky at the bottom of the scroll box.
+   It replaces the red line through every row and the tag on the ruler. */
+.admin-compact .tl-nowrow{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:136px minmax(0,1fr);height:30px;background-color:var(--card)}
+.admin-compact .tl-nowtrack{position:relative}
+.admin-compact .tl-cursor{position:absolute;top:2px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);pointer-events:none;transition:left .6s linear}
+.admin-compact .tl-cursor::before{content:'';width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:7px solid var(--accent)}
+.admin-compact .tl-cursor-time{margin-top:1px;padding:1px 6px;border:1px solid var(--accent);background-color:var(--card);color:var(--accent-ink);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.admin-compact .sw.now{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid var(--accent);background-color:transparent}
